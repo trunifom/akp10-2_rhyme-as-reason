@@ -1,0 +1,6 @@
+project:
+  output-dir: output
+  render:
+    - auswertung_chili_health.qmd
+  pre-render: R/pre_render_timestamp.R
+  post-render: R/post_render_organize.R
