@@ -1,0 +1,7 @@
+Kontrollvariable,Testverfahren,Teststatistik,p,Bewertung
+Alter (Jahre),Welch-t-Test,t(157.6) = -0.44,.663,Ausgeglichen (p >= .05)
+Bearbeitungsdauer (Sek.),Mann-Whitney-U-Test,W = 2806,.184,Ausgeglichen (p >= .05)
+Höchster Ausbildungsgrad (ordinal),Mann-Whitney-U-Test,W = 3732,.058,Ausgeglichen (p >= .05)
+Monatliches Einkommen (ordinal),Mann-Whitney-U-Test,W = 2947,.744,Ausgeglichen (p >= .05)
+Psychologiestudium (Ja / Nein),Exakter Fisher-Test,OR = 0.83,.611,Ausgeglichen (p >= .05)
+Geschlecht,Exakter Fisher-Test,Kontingenztafel,.425,Ausgeglichen (p >= .05)

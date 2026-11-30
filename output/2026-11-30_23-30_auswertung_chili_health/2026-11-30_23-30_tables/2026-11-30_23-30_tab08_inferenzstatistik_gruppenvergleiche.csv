@@ -1,0 +1,7 @@
+Testverfahren,Teststatistik,p,Differenz [95-%-KI],Effektstärke [95-%-KI]
+"Welch-t-Test (Haupttest, zweiseitig)",t(155.75) = 2.47,.015,"+9.58 [1.92, 17.25]","d = 0.39 [0.08, 0.70]"
+Welch-t-Test (gerichtet einseitig: Reim > Kontrolle),t(155.75) = 2.47,.007,+9.58 [>= 3.16],"g = 0.39 [0.08, 0.70]"
+Klassischer Student-t-Test (zweiseitig),t(158) = 2.47,.014,"+9.58 [1.93, 17.23]","d = 0.39 [0.08, 0.70]"
+Klassischer Student-t-Test (einseitig: Reim > Kontrolle),t(158) = 2.47,.007,+9.58 [>= 3.17],"g = 0.39 [0.08, 0.70]"
+Mann-Whitney-U-Test / Wilcoxon (zweiseitig),W = 3888,.018,"HL = +10.00 [1.00, 19.00]","r_rb = 0.22 [0.04, 0.38]"
+Mann-Whitney-U-Test / Wilcoxon (einseitig),W = 3888,.009,Delta Mdn = +10.00,r_rb = 0.22

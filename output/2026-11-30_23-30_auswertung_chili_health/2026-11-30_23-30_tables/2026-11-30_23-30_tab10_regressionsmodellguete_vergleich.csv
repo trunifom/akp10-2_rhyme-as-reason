@@ -1,0 +1,4 @@
+Modell,n,R²,Korr. R²,F-Statistik,p,RMSE (SD_e)
+Modell 1: AV ~ Gruppe,160,0.037,0.031,"F(1, 158) = 6.12",.014,24.48
+Modell 2: AV ~ Gruppe + Kovariaten,156,0.068,0.037,"F(5, 150) = 2.20",.057,24.27
+Modell 3: AV ~ Gruppe * Psychologiestudium,160,0.056,0.038,"F(3, 156) = 3.10",.029,24.39

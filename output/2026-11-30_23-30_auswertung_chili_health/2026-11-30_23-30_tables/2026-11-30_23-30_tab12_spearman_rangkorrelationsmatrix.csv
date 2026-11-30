@@ -1,0 +1,6 @@
+Variable,Kaufwahrsch. (%),Alter (Jahre),Ausbildung (1-5),Einkommen (1-5),Dauer (Sek.)
+Kaufwahrsch. (%),–,-0.03,0.00,-0.02,-0.06
+Alter (Jahre),-0.03,–,0.08,0.68***,-0.09
+Ausbildung (1-5),0.00,0.08,–,0.34***,0.14
+Einkommen (1-5),-0.02,0.68***,0.34***,–,0.03
+Dauer (Sek.),-0.06,-0.09,0.14,0.03,–

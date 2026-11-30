@@ -1,0 +1,9 @@
+Schritt,Filterkriterium,Einstellung,Status,Ausgeschlossen (n),Ausgeschlossen (%),Verbleibend / Included (n),Anteil Rohdaten (%)
+0,Brutto-Rohdatensatz (Unipark-Export),synthetic_unipark_data.csv,Basis,0,0,195,100
+1,Fragebogen vollständig beendet,"dispcode in {31, 32}",Aktiv,16,8.2,179,91.8
+2,Gültige Gruppenzuweisung (UV) und Kaufwahrscheinlichkeit (AV),UV != NA & AV != NA,Aktiv,4,2.1,175,89.7
+3,Skalenbereich des Schiebereglers eingehalten,"[0 %, 100 %]",Aktiv,1,0.5,174,89.2
+4,Alterskriterium (Volljährigkeit und Plausibilität),"Alter in [18, 99] Jahren",Aktiv,4,2.1,170,87.2
+5,Ausschluss zu schneller Bearbeitung (Speeder-Filter),Dauer >= 45 Sek.,Aktiv,9,4.6,161,82.6
+6,Ausschluss extremer Langzeit-Ausreisser (offener Tab),Dauer <= 3600 Sek.,Aktiv,1,0.5,160,82.1
+7,Optional: Psychologiestudierende ausschliessen,exclude_psych_students = FALSE,Inaktiv,0,0,160,82.1

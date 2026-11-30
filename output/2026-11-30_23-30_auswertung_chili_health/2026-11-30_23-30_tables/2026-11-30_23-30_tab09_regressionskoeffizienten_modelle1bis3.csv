@@ -1,0 +1,13 @@
+Modell,Prädiktor,b,SE,95-%-KI (b),Beta,t,p
+Modell 1: Einfach,Konstante (Intercept),40.96,2.79,"[35.45, 46.47]",–,14.68,< .001
+Modell 1: Einfach,Versuchsgruppe: Reim (Ref.: Kontrolle),9.58,3.87,"[1.93, 17.23]",0.19,2.47,.014
+Modell 2: Multipel,Konstante (Intercept),54.77,12.95,"[29.19, 80.35]",–,4.23,< .001
+Modell 2: Multipel,Versuchsgruppe: Reim (Ref.: Kontrolle),11.05,3.94,"[3.26, 18.84]",0.22,2.80,.006
+Modell 2: Multipel,Alter (in Jahren),-0.27,0.41,"[-1.09, 0.55]",-0.08,-0.66,.511
+Modell 2: Multipel,Ausbildungsgrad (Stufe 1-5),-0.21,1.83,"[-3.82, 3.40]",-0.01,-0.12,.907
+Modell 2: Multipel,Monatliches Einkommen (Stufe 1-5),-0.99,2.12,"[-5.17, 3.19]",-0.06,-0.47,.639
+Modell 2: Multipel,Psychologiestudium: Ja (Ref.: Nein),-9.49,5.53,"[-20.41, 1.43]",-0.18,-1.72,.088
+Modell 3: Interaktion,Konstante (Intercept),41.22,3.29,"[34.72, 47.72]",–,12.53,< .001
+Modell 3: Interaktion,Versuchsgruppe: Reim (Ref.: Kontrolle),12.60,4.63,"[3.46, 21.75]",0.25,2.72,.007
+Modell 3: Interaktion,Psychologiestudium: Ja (Ref.: Nein),-0.90,6.15,"[-13.05, 11.25]",-0.02,-0.15,.884
+Modell 3: Interaktion,Interaktion: Reim x Psychologiestudium (Ja),-9.18,8.40,"[-25.77, 7.41]",-0.14,-1.09,.276

@@ -526,13 +526,12 @@ render_apa_table <- function(df_obj, caption = NULL, note = NULL,
         font_size     = 9
       )
     if (!is.null(note)) {
-      safe_note <- gsub("([%&])", "\\\\\\1", note)
       kbl_obj <- kbl_obj |>
         kableExtra::footnote(
-          general           = safe_note,
+          general           = note,
           general_title     = "Anmerkung. ",
           footnote_as_chunk = TRUE,
-          escape            = FALSE
+          escape            = TRUE
         )
     }
     return(kbl_obj)

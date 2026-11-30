@@ -1,0 +1,4 @@
+Datensatzstufe,N (Kontr. / Exp.),Kontrolle M (SD),Experimental M (SD),Delta M,Cohens d [95-%-KI],"p (Welch, 2-s.)","p (Welch, 1-s.)",p (Mann-Whitney)
+1. Prä-Bereinigung (vor Alters- & Speeder-Filter),174 (87 / 87),41.71 (24.92),50.93 (23.67),+9.22,"0.38 [0.08, 0.68]",.013,.007,.015
+2. Post-Bereinigung (Hauptdatensatz df_clean),160 (77 / 83),40.96 (25.04),50.54 (23.95),+9.58,"0.39 [0.08, 0.70]",.015,.007,.018
+3. Sensitivität: Ohne Psychologiestudierende,111 (55 / 56),41.22 (24.50),53.82 (24.94),+12.60,"0.51 [0.13, 0.89]",.008,.004,.010
