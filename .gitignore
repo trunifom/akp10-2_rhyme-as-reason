@@ -8,3 +8,6 @@
 *_files/
 *.rmarkdown
 *.log
+
+/.quarto/
+**/*.quarto_ipynb
