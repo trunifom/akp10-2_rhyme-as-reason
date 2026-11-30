@@ -1,0 +1,10 @@
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.quarto/
+.quarto_run_timestamp
+*_cache/
+*_files/
+*.rmarkdown
+*.log

@@ -1,0 +1,115 @@
+/* ==========================================================================
+   Custom Academic Stylesheet for Chili Health Behavioral Insights Report
+   ========================================================================== */
+
+:root {
+  --chili-primary: #D9483B;
+  --chili-control: #2B5C8F;
+  --chili-dark: #1E293B;
+  --chili-muted: #64748B;
+  --chili-bg-soft: #F8FAFC;
+  --chili-border: #E2E8F0;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--chili-dark);
+  line-height: 1.68;
+}
+
+/* Styled Title Banner for Interactive HTML View */
+.quarto-title-block .quarto-title-banner {
+  background: linear-gradient(135deg, #1E293B 0%, #2B5C8F 60%, #D9483B 100%);
+  color: #FFFFFF;
+  padding-top: 2.4rem;
+  padding-bottom: 2.4rem;
+  border-bottom: 4px solid var(--chili-primary);
+}
+
+.quarto-title-block .title {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.quarto-title-block .subtitle {
+  opacity: 0.94;
+  font-size: 1.12rem;
+  margin-top: 0.5rem;
+}
+
+/* Clean Section Headers */
+h1, .h1 {
+  margin-top: 2.4rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 2px solid var(--chili-border);
+  color: #0F172A;
+  font-weight: 700;
+}
+
+h2, .h2 {
+  margin-top: 1.85rem;
+  color: #1E3A5F;
+  font-weight: 650;
+}
+
+h3, .h3 {
+  margin-top: 1.35rem;
+  color: #334155;
+  font-weight: 600;
+}
+
+/* Collapsible Code Block Polish */
+details.code-fold {
+  border: 1px solid var(--chili-border);
+  border-radius: 8px;
+  background-color: var(--chili-bg-soft);
+  margin-bottom: 1.1rem;
+  overflow: hidden;
+}
+
+details.code-fold > summary {
+  padding: 0.48rem 0.9rem;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--chili-control);
+  background-color: #F1F5F9;
+  cursor: pointer;
+  user-select: none;
+}
+
+details.code-fold > summary:hover {
+  background-color: #E2E8F0;
+}
+
+/* Blockquotes for Coverstory & Experimental Stimuli */
+blockquote {
+  border-left: 4px solid var(--chili-primary);
+  background-color: var(--chili-bg-soft);
+  padding: 0.85rem 1.2rem;
+  border-radius: 0 6px 6px 0;
+  color: #1E293B;
+  font-style: normal;
+}
+
+/* DataTables & Tabsets spacing */
+.dataTables_wrapper {
+  margin-top: 0.75rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+}
+
+.panel-tabset {
+  border: 1px solid var(--chili-border);
+  border-radius: 8px;
+  padding: 0.85rem 1.1rem;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  margin-bottom: 1.4rem;
+}
+
+/* TOC Active Link Accent */
+.sidebar nav[role=doc-toc] ul > li > a.active {
+  border-left-color: var(--chili-primary) !important;
+  color: var(--chili-primary) !important;
+  font-weight: 600;
+}
