@@ -16,6 +16,7 @@
 6. [Zentrale Einstellungen (`SETTINGS`) und Filterkaskade](#6-zentrale-einstellungen-settings-und-filterkaskade)
 7. [Vergleich der Ausgabeformate: Interaktives HTML vs. APA-7-PDF](#7-vergleich-der-ausgabeformate-interaktives-html-vs-apa-7-pdf)
 8. [Überblick über die statistische Auswertungspipeline](#8-überblick-über-die-statistische-auswertungspipeline)
+9. [Checkliste für den Abschluss mit den echten Unipark-Daten](#9-checkliste-für-den-abschluss-mit-den-echten-unipark-daten-mastermodul-akp10-2)
 
 ---
 
@@ -187,13 +188,23 @@ Aus derselben Quelldatei (`auswertung_chili_health.qmd`) erzeugt Quarto zwei gez
 
 ## 8. Überblick über die statistische Auswertungspipeline
 
-- **Kapitel 3.1 – Setup & Settings:** Paketinitialisierung, Zeitstempel-Management, zentrale `SETTINGS`, APA-7-Helfer.
-- **Kapitel 3.2 – Datenimport & Bereinigung:** Automatische Trennzeichenerkennung, Konvertierung von Unipark-Missings (`-77`, `-66`, `-99`, `-88`), Faktor-Kodierung.
-- **Kapitel 3.3 – Filterkaskade (Consort-Flow):** Siebenstufiges Ausschlussprotokoll inkl. Wasserfall-Grafik (Abbildung 1) und Speicherung von `df_pre`, `df_clean` und `df_no_psych`.
+- **Kapitel 3.1 – Setup & Settings:** Paketinitialisierung, Zeitstempel-Management, zentrale `SETTINGS` inkl. automatischer Eingabeprüfung (`validate_settings()`), APA-7-Helfer.
+- **Kapitel 3.2 – Datenimport & Bereinigung:** Automatische Trennzeichenerkennung, Konvertierung von Unipark-Missings (`-77`, `-66`, `-99`, `-88`), defensive Faktor-Kodierung.
+- **Kapitel 3.3 – Filterkaskade (Stichprobenfluss):** Siebenstufiges Ausschlussprotokoll inkl. Wasserfall-Grafik (Abbildung 1) und Speicherung von `df_pre`, `df_clean` und `df_no_psych`.
 - **Kapitel 3.4 – Power- & Sensitivitätsanalyse:** A-priori-Stichprobenplanung ($d = 0.20, 0.50, 0.80$), Post-hoc-Power, MDES und Power-Kurven (Abbildung 2) sowie direkter Prä-Post-Bereinigungsvergleich (Tabelle 3).
 - **Kapitel 3.5 – Deskriptivstatistik & Randomisierungscheck:** Metrische und kategoriale Stichprobenkennwerte, interaktiver Einzeldaten-Explorer sowie statistischer Balance Check über alle Kontrollvariablen.
-- **Kapitel 3.6 – Voraussetzungsprüfung:** Shapiro-Wilk-Tests, Schiefe, Kurtosis, Q-Q-Diagramme (Abbildung 3), Levene-Test sowie Analyse von Boden- (`0 %`) und Deckeneffekten (`100 %`).
-- **Kapitel 3.7 – Inferenzstatistik I:** Unabhängiger Welch-$t$-Test (Haupttest), Student-$t$-Test und Mann-Whitney-$U$-Test (jeweils zweiseitig und gerichtet einseitig) inkl. Cohen's $d$, Hedges' $g$ und rang-biserialer Korrelation $r_{\text{rb}}$ mit 95-%-KI.
-- **Kapitel 3.8 – Inferenzstatistik II (OLS-Regressionen):** Modell 1 (`AV ~ Gruppe`), Modell 2 (`AV ~ Gruppe + Alter + Ausbildung + Einkommen + Psychologiestudium` inkl. `VIF`-Prüfung) und Modell 3 (`AV ~ Gruppe * Psychologiestudium`).
-- **Kapitel 3.9 – Vertiefende & explorative Analysen:** Publikationsgrafiken (Violin-Boxplot-KI & Kerndichte, Abbildungen 4 & 5) samt interaktivem Grafik-Explorer, Subgruppen-Interaktionsanalyse (Abbildung 6), Spearman-Rangkorrelationsmatrix (Abbildung 7) sowie Binomialtest auf Rundungspräferenzen am Schieberegler (Abbildung 8).
-- **Kapitel 3.10, 4 & 5 – Vollautomatische APA-7-Resultate & Diskussion:** Null hartcodierte Zahlen; sämtliche Kennwerte und Schlussfolgerungen werden dynamisch über das `RPT`-Berichtsobjekt in den Fliesstext eingespeist.
+- **Kapitel 3.6 – Voraussetzungsprüfung:** Shapiro-Wilk-Tests, Schiefe, Kurtosis, Q-Q-Diagramme (Abbildung 3), Median-zentrierter Levene-Test (Brown-Forsythe) sowie Analyse von Boden- (`0 %`) und Deckeneffekten (`100 %`).
+- **Kapitel 3.7 – Inferenzstatistik I:** Unabhängiger Welch-$t$-Test (Haupttest), Student-$t$-Test, Mann-Whitney-$U$-Test, **verteilungsfreies Perzentil-Bootstrapping ($B = 2\,000$)** sowie **Äquivalenztest (TOST gegen $\text{SESOI} = \pm 5$ Prozentpunkte)** inkl. Cohen's $d$, Hedges' $g$ und rang-biserialer Korrelation $r_{\text{rb}}$.
+- **Kapitel 3.8 – Inferenzstatistik II (OLS-Regressionen):** Modell 1 (`AV ~ Gruppe`), Modell 2 (`AV ~ Gruppe + Alter + Ausbildung + Einkommen + Psychologiestudium` inkl. `VIF`- und **Cook's-Distanz-$D_i$-Diagnostik**) und Modell 3 (`AV ~ Gruppe * Psychologiestudium`).
+- **Kapitel 3.9 – Vertiefende & explorative Analysen:** Publikationsgrafiken (Violin-Boxplot-KI mit Gesamtmittelwert & Kerndichte, Abbildungen 4 & 5) samt interaktivem Grafik-Explorer, farbenblindfreundlicher Subgruppen-Interaktionsplot (Petrol/Violett mit Formkodierung, Abbildung 6), Spearman-Rangkorrelationsmatrix (Abbildung 7) sowie Binomialtest auf Rundungspräferenzen am Schieberegler (Abbildung 8).
+- **Kapitel 3.10, 4 & 5 – Vollautomatische APA-7-Resultate & Diskussion:** Null hartcodierte Zahlen; sämtliche Kennwerte und Schlussfolgerungen werden dynamisch über das `RPT`-Berichtsobjekt in klar gegliederte Absätze eingespeist.
+
+---
+
+## 9. Checkliste für den Abschluss mit den echten Unipark-Daten (Mastermodul AKP10-2)
+
+1. **Präregistrierung / Festlegung vor Datenexport:** Schwellenwerte für Mindestalter (`min_age`), Speeder-Dauer (`min_duration_sec`) und Umgang mit Psychologiestudierenden (`exclude_psych_students`) idealerweise *vor* Sichtung der Echtdaten im Team festlegen, um Auswertungsfreiheitsgrade (*Researcher Degrees of Freedom*) zu vermeiden.
+2. **Unipark-Export & Codebook abgleichen:** Nach Ende der Feldphase CSV-Datei in `input/` legen, `Rscript R/inspect_unipark_data.R input/DATEI.csv` ausführen und im Codebook prüfen, ob der Schieberegler `0–100` oder `1–101` (`slider_offset = -1`) exportiert hat und wie `Ja`/`Nein` bei Psychologiestudium gepolt ist.
+3. **Autorennamen eintragen:** Im YAML-Header von `auswertung_chili_health.qmd` unter `author:` die Namen aller Gruppenmitglieder eintragen.
+4. **Bericht neu rendern (`quarto render`):** Sowohl HTML als auch APA-7-PDF im neu erzeugten Zeitstempel-Ordner unter `output/` kurz auf Ausreisser und Stichprobengrösse prüfen.
+
