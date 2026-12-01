@@ -1,9 +1,9 @@
 ---
 title: "Reimt sich Erfolg? Evaluation eines Rhyme-as-Reason-Nudges zur Förderung proteinreicher Kaufentscheidungen"
-subtitle: "Empirische Untersuchung für das Fitnessstudio Chili Health im Hochschulmodul AKP10-2 (Application of Behavioral Insights)"
+subtitle: "Empirischer Forschungsbericht für das Fitnessstudio Chili Health im Mastermodul AKP10-2 (Application of Behavioral Insights)"
 author:
   - name: "Projektgruppe Chili Health (TODO: Namen der Studierenden eintragen)"
-    affiliation: "Hochschulmodul AKP10-2 – Application of Behavioral Insights"
+    affiliation: "Masterstudium in Psychologie – Modul AKP10-2: Application of Behavioral Insights"
 date: today
 date-format: "D. MMMM YYYY"
 lang: de-CH
@@ -29,7 +29,7 @@ format:
     code-copy: true
     embed-resources: true
     fig-width: 8.5
-    fig-height: 5.2
+    fig-height: 5.1
     fig-dpi: 300
   pdf:
     echo: false
@@ -46,14 +46,14 @@ format:
     colorlinks: true
     linkcolor: NavyBlue
     urlcolor: NavyBlue
-    fig-width: 7.2
-    fig-height: 4.5
+    fig-width: 8.4
+    fig-height: 5.0
     fig-dpi: 300
     geometry:
-      - top=25mm
-      - bottom=25mm
-      - left=24mm
-      - right=24mm
+      - top=24mm
+      - bottom=24mm
+      - left=23mm
+      - right=23mm
     include-in-header:
       text: |
         \usepackage{booktabs}
@@ -66,7 +66,7 @@ format:
         \KOMAoption{captions}{tableheading,nooneline}
         \setkomafont{captionlabel}{\bfseries}
         \setkomafont{caption}{\itshape}
-        \subject{Hochschulmodul AKP10-2: Application of Behavioral Insights}
+        \subject{Masterstudium in Psychologie – Modul AKP10-2: Application of Behavioral Insights}
         \publishers{Praxispartner: Chili Health \par Wissenschaftlicher Forschungsbericht (APA-7-konform | R \& Quarto)}
 ---
 
@@ -84,7 +84,7 @@ format:
     <ol style="margin-bottom: 0;">
       <li><strong>Datensatz ablegen:</strong> Kopiere den finalen Unipark-Export (<code>.csv</code>) in den Ordner <code>input/</code>.</li>
       <li><strong>Einstellungen anpassen:</strong> Öffne <strong>Kapitel 3.1 (<code>SETTINGS</code>)</strong>. Dort lassen sich Dateipfad (<code>input_file</code>), alle Spaltennamen (<code>vars</code>), Grafikfarben (<code>design</code>) sowie sämtliche Ausschluss- und Filterkriterien (<code>filters</code>, z. B. Mindestalter, Speeder-Grenze oder optionaler Ausschluss von Psychologiestudierenden) zentral anpassen.</li>
-      <li><strong>Neu rendern:</strong> Führe <code>quarto render auswertung_chili_health.qmd</code> aus. Im Ordner <code>output/YYYY-MM-DD_HH-MIN_auswertung_chili_health/</code> entstehen automatisch der interaktive HTML-Bericht (inkl. R-Code, Ausführungsprotokollen, Filter-Tabellen und Grafik-Explorer), das schlanke APA-7-PDF-Paper sowie alle Grafiken und CSV-Tabellen mit Zeitstempel-Präfix.</li>
+      <li><strong>Neu rendern:</strong> Führe <code>quarto render</code> aus. Im Ordner <code>output/YYYY-MM-DD_HH-MIN_auswertung_chili_health/</code> entstehen automatisch der interaktive HTML-Bericht (inkl. R-Code, Ausführungsprotokollen, Filter-Tabellen und Grafik-Explorer), das kompakte APA-7-PDF-Paper sowie alle Grafiken und CSV-Tabellen mit Zeitstempel-Präfix.</li>
     </ol>
   </div>
 </details>
@@ -92,74 +92,77 @@ format:
 
 # Einleitung
 
-Im Rahmen des Hochschulmoduls **AKP10-2 (Application of Behavioral Insights)** werden verhaltenswissenschaftliche Konzepte auf konkrete Fragestellungen aus der Unternehmenspraxis übertragen und empirisch überprüft. Praxispartner der vorliegenden Untersuchung ist das Fitnessstudio **Chili Health**. Für Betreiber von Fitnesscentern stellt der unmittelbare Moment nach Trainingsende einen zentralen Entscheidungskontaktpunkt dar: Trainierende verlassen die Garderobe auf dem Weg zum Ausgang und passieren dort einen Snackautomaten mit eiweisshaltigen Produkten zur Regeneration. Aus verhaltensökonomischer Sicht stellt sich die Frage, wie diese Entscheidungssituation direkt am Verkaufsort gestaltet werden kann, um die Wahl einer nahrhaften, proteinreichen Stärkung gezielt zu fördern, ohne die individuelle Entscheidungsfreiheit einzuschränken.
+Im Mastermodul **AKP10-2 (Application of Behavioral Insights)** übertragen wir psychologische Erkenntnisse zur menschlichen Entscheidungsfindung auf ein reales Praxisfeld und überprüfen ihre Wirksamkeit empirisch. Praxispartner unserer Untersuchung ist das Fitnessstudio **Chili Health**. Unmittelbar nach dem Training befinden sich Studiomitglieder häufig in einem Zustand körperlicher und mentaler Ermüdung: Sie kommen aus der Garderobe, sind bereits auf dem Weg nach draussen und passieren am Ausgang einen Snackautomaten mit eiweisshaltigen Produkten. In solchen kurzen Alltagsmomenten wägen Menschen selten alle Vor- und Nachteile systematisch ab, sondern entscheiden meist rasch und intuitiv. Für Chili Health stellt sich daher die Frage, wie die unmittelbare Umgebung am Automaten gestaltet werden kann, damit sich Trainierende eher für eine nahrhafte, proteinreiche Stärkung entscheiden – ohne dass ihre Wahlfreiheit eingeschränkt wird.
 
-Ein solches sanftes Lenkungsinstrument wird als **Nudge** bezeichnet: Durch eine gezielte Anpassung der Entscheidungsarchitektur wird ein wünschenswertes Verhalten wahrscheinlicher gemacht, ohne Verbote auszusprechen oder finanzielle Anreize wesentlich zu verändern. Konkret evaluiert die vorliegende Studie den sogenannten **«Rhyme-as-Reason»-Effekt** (Reim-als-Grund-Effekt). Dieses Prinzip beruht darauf, dass gereimte Botschaften kognitiv flüssiger und müheloser verarbeitet werden können als inhaltsgleiche ungereimte Sätze. Diese höhere Verarbeitungsflüssigkeit führt dazu, dass gereimte Hinweise subjektiv als eingängiger, stimmiger und überzeugender wahrgenommen werden, was sich positiv auf die unmittelbare Handlungsabsicht auswirken kann.
+Genau hier setzen **Nudges** an: Sie verändern die Entscheidungsarchitektur durch kleine, gezielte Impulse im Kontext, ohne Optionen zu verbieten oder spürbare finanzielle Anreize zu verändern. In dieser Arbeit untersuchen wir konkret den **«Rhyme-as-Reason»-Effekt** (Reim-als-Grund-Effekt). Kognitionspsychologisch lässt sich dieser Effekt über die sogenannte **Verarbeitungsflüssigkeit** (*Processing Fluency*) erklären: Gereimte Sätze folgen einem vorhersehbaren sprachlichen Klangmuster und lassen sich dadurch leichter und flüssiger verarbeiten als inhaltlich identische Sätze ohne Reim. Dieses subtile Gefühl kognitiver Leichtigkeit schreiben Menschen unbewusst der Botschaft selbst zu – der Spruch wirkt stimmiger, eingängiger und überzeugender, ohne Reaktanz oder das Gefühl von Belehrung auszulösen.
 
-Um die Wirksamkeit dieses Nudges für Chili Health vor einem allfälligen Praxiseinsatz im Studio systematisch zu prüfen, wurde ein randomisiertes Online-Vignettenexperiment im Zwei-Gruppen-Design durchgeführt. Teilnehmende versetzten sich in die Situation nach einem absolvierten Training im Fitnesscenter und betrachteten ein Bild eines Snackautomaten am Ausgang. Während die Kontrollgruppe ein Hinweisschild ohne Reim sah, erhielt die Experimentalgruppe eine inhaltlich identische Botschaft mit Endreim, woraufhin jeweils die unmittelbare Kaufwahrscheinlichkeit für ein eiweisshaltiges Produkt erfasst wurde.
+Bevor eine solche Intervention im laufenden Studiobetrieb getestet wird, prüfen wir ihre grundsätzliche Wirksamkeit in einem randomisierten Online-Vignettenexperiment im Zwei-Gruppen-Design. Alle Teilnehmenden versetzten sich in die beschriebene Situation nach Trainingsende und betrachteten ein Bild eines Snackautomaten am Ausgang. Die Kontrollgruppe las darauf ein Hinweisschild ohne Reim, während die Experimentalgruppe denselben Inhalt mit einem Endreim präsentierte bekam. Anschliessend gaben beide Gruppen an, wie wahrscheinlich sie sich in diesem Moment ein eiweisshaltiges Produkt am Automaten holen würden.
 
-Daraus leitet sich folgende **Forschungsfrage** ab: *Erhöht ein gereimter Hinweis («Rhyme-as-Reason»-Nudge) neben dem Snackautomaten am Ausgang des Fitnessraums die angegebene Kaufwahrscheinlichkeit für ein eiweisshaltiges Produkt im Vergleich zu einem inhaltsgleichen ungereimten Hinweis?* Auf Basis der theoretisch erwarteten positiven Wirkrichtung des Reims werden die statistischen Hypothesen wie folgt formuliert (wobei in der Inferenzstatistik sowohl die gerichtete einseitige Testung der Wirkhypothese als auch konservativ die ungerichtete zweiseitige Prüfung nach APA-7-Standard transparent berichtet werden):
+Daraus ergibt sich unsere zentrale **Forschungsfrage**: *Erhöht ein gereimter Hinweis («Rhyme-as-Reason»-Nudge) neben dem Snackautomaten am Ausgang des Fitnessraums die angegebene Kaufwahrscheinlichkeit für ein eiweisshaltiges Produkt im Vergleich zu einem inhaltsgleichen Hinweis ohne Reim?*
 
-- **Nullhypothese ($H_0$):** Die mittlere angegebene Kaufwahrscheinlichkeit in der Experimentalgruppe mit Reim ($\mu_{\text{Reim}}$) übersteigt jene der Kontrollgruppe ohne Reim ($\mu_{\text{Kontrolle}}$) nicht, formal: $\mu_{\text{Reim}} \le \mu_{\text{Kontrolle}}$ (bzw. ungerichtet $\mu_{\text{Reim}} = \mu_{\text{Kontrolle}}$).
-- **Alternativhypothese ($H_1$):** Die mittlere angegebene Kaufwahrscheinlichkeit ist in der Experimentalgruppe mit Reim signifikant höher als in der Kontrollgruppe ohne Reim, formal: $\mu_{\text{Reim}} > \mu_{\text{Kontrolle}}$ (bzw. ungerichtet $\mu_{\text{Reim}} \neq \mu_{\text{Kontrolle}}$).
+Da wir aus psychologischer Sicht eine positive Wirkung des Reims erwarten, formulieren wir eine gerichtete Wirkhypothese. Um methodisch transparent und konservativ vorzugehen, berichten wir in der statistischen Auswertung jedoch durchgängig sowohl die gerichtete (einseitige) als auch die ungerichtete (zweiseitige) Testung:
+
+- **Nullhypothese ($H_0$):** Die mittlere angegebene Kaufwahrscheinlichkeit ist in der Experimentalgruppe mit Reim ($\mu_{\text{Reim}}$) nicht höher als in der Kontrollgruppe ohne Reim ($\mu_{\text{Kontrolle}}$), formal: $\mu_{\text{Reim}} \le \mu_{\text{Kontrolle}}$ (ungerichtet: $\mu_{\text{Reim}} = \mu_{\text{Kontrolle}}$).
+- **Alternativhypothese ($H_1$):** Die mittlere angegebene Kaufwahrscheinlichkeit fällt in der Experimentalgruppe mit Reim signifikant höher aus als in der Kontrollgruppe ohne Reim, formal: $\mu_{\text{Reim}} > \mu_{\text{Kontrolle}}$ (ungerichtet: $\mu_{\text{Reim}} \neq \mu_{\text{Kontrolle}}$).
 
 # Methode
 
 ## Erhebungs- und Auswertungssoftware
 
-Die Datenerhebung erfolgte über eine standardisierte Online-Befragung auf der Plattform **Unipark** (Tivian / Questback EFS Survey). Die gesamte Datenaufbereitung, Qualitätsfilterung, statistische Modellierung, Grafikgestaltung und Berichterstellung wurde vollständig reproduzierbar in der Statistikumgebung **R** (`r R.version.string`) in Verbindung mit dem wissenschaftlichen Publikationssystem **Quarto** gemäss den Richtlinien der *American Psychological Association* (APA, 7. Auflage) umgesetzt. Für Datenmanagement, Power-Analysen, Effektstärkenberechnung, Diagnostik und Visualisierung wurden die R-Pakete `tidyverse` (Version `r as.character(utils::packageVersion("tidyverse"))`), `pwr` (Version `r as.character(utils::packageVersion("pwr"))`), `effectsize` (Version `r as.character(utils::packageVersion("effectsize"))`), `car` (Version `r as.character(utils::packageVersion("car"))`), `broom` (Version `r as.character(utils::packageVersion("broom"))`), `plotly` (Version `r as.character(utils::packageVersion("plotly"))`) und `DT` (Version `r as.character(utils::packageVersion("DT"))`) eingesetzt.
+Die Datenerhebung fand über einen standardisierten Online-Fragebogen in **Unipark** (Tivian / Questback EFS Survey) statt. Die gesamte Datenaufbereitung, Qualitätskontrolle, inferenzstatistische Auswertung und Grafikerstellung wurde vollständig reproduzierbar in **R** (`r R.version.string`) und **Quarto** nach den Richtlinien der *American Psychological Association* (APA, 7. Auflage) programmiert. Zum Einsatz kamen dabei insbesondere die R-Pakete `tidyverse` (Version `r as.character(utils::packageVersion("tidyverse"))`), `pwr` (Version `r as.character(utils::packageVersion("pwr"))`), `effectsize` (Version `r as.character(utils::packageVersion("effectsize"))`), `car` (Version `r as.character(utils::packageVersion("car"))`), `broom` (Version `r as.character(utils::packageVersion("broom"))`), `plotly` (Version `r as.character(utils::packageVersion("plotly"))`) und `DT` (Version `r as.character(utils::packageVersion("DT"))`).
 
 ## Studiendesign und Zufallszuweisung
 
-Die Untersuchung folgt einem experimentellen **Zwei-Gruppen-Design (Between-Subjects-Design)**. Jede teilnehmende Person wurde während der Online-Befragung genau einer von zwei Versuchsbedingungen zugewiesen: entweder der Kontrollgruppe (ohne Reim) oder der Experimentalgruppe (mit Reim). Die Gruppenzuteilung erfolgte automatisiert und **rein zufällig** (Randomisierung) durch den Zufallsgenerator von Unipark und wurde in der Systemvariable `c_0002` gespeichert (`1` = Kontrollgruppe ohne Reim, `2` = Experimentalgruppe mit Reim). Durch diese Zufallszuweisung werden systematische Personenunterschiede zwischen den Bedingungen kontrolliert, sodass beobachtete Gruppenunterschiede kausal auf die sprachliche Gestaltung des Hinweisschilds zurückgeführt werden können.
+Das Experiment wurde als **Zwei-Gruppen-Between-Subjects-Design** angelegt: Jede teilnehmende Person sah genau eine der beiden Schildvarianten. Die Zuteilung zur Kontrollgruppe (`c_0002 = 1`) oder Experimentalgruppe (`c_0002 = 2`) erfolgte automatisiert und **rein zufällig** durch den Zufallsgenerator in Unipark. Durch diese Randomisierung verteilen sich individuelle Voreinstellungen – etwa generelle Vorlieben für Proteinshakes, Trainingsgewohnheiten oder Kaufkraft – im Erwartungswert gleichmässig auf beide Bedingungen, sodass ein beobachteter Unterschied kausal auf die Reimstruktur zurückgeführt werden kann.
 
 ## Versuchsablauf und experimentelle Stimuli
 
-Zu Beginn des experimentellen Blocks lasen alle Teilnehmenden unabhängig von ihrer Gruppenzugehörigkeit dieselbe einleitende Coverstory, um eine einheitliche mentale Vorstellung der Entscheidungssituation nach dem Training zu schaffen:
+Zu Beginn des experimentellen Teils lasen alle Teilnehmenden dieselbe kurze Einleitung (Coverstory), um sich möglichst lebendig in die Alltagssituation nach einem absolvierten Training hineinzuversetzen:
 
 > «Stell dir vor, du trainierst regelmässig in einem Fitnesscenter. Gerade hast du dein übliches Training beendet, dich in der Garderobe umgezogen und deine Sachen gepackt. Auf dem Weg zum Ausgang siehst du Folgendes:»
 
-Unmittelbar anschliessend sahen die Teilnehmenden eine Abbildung eines Snackautomaten am Ausgang des Fitnessraums, neben dem ein gut sichtbares Hinweisschild angebracht war. Die beiden Bedingungen unterschieden sich ausschliesslich in der Wortstellung des Spruchs auf diesem Schild, sodass in der Experimentalgruppe ein Endreim (*«fit» – «Schritt»*) entstand, während der sachliche Informationsgehalt in beiden Gruppen exakt identisch blieb:
+Direkt darunter wurde ein Bild eines Snackautomaten neben dem Ausgang des Fitnessraums eingeblendet, an dem ein gut lesbares Schild angebracht war. Um Störeinflüsse durch unterschiedliche Wortlängen oder Zusatzinformationen auszuschliessen, wurden zwischen beiden Gruppen lediglich die Satzteile leicht umgestellt. So entstand in der Experimentalgruppe ein klarer Endreim (*«fit» – «Schritt»*), während alle Wörter und Argumente identisch blieben:
 
 | Versuchsbedingung | Unipark-Code (`c_0002`) | Exakter Wortlaut auf dem Schild neben dem Snackautomaten |
 | :--- | :---: | :--- |
 | **Kontrollgruppe (ohne Reim)** | `1` | *«Tolle Leistung! Mit deinem Training bleibst du fit & stark, hol dir jetzt als letzten Schritt eine Stärkung!»* |
-| **Experimentalgruppe (mit Reim)** | `2` | *«Tolle Leistung! Mit deinem Training bleibst du stark & fit, hol dir jetzt eine Stärkung als letzten Schritt»* |
+| **Experimentalgruppe (mit Reim)** | `2` | *«Tolle Leistung! Mit deinem Training bleibst du stark & **fit**, hol dir jetzt eine Stärkung als letzten **Schritt**»* |
 
 ## Messinstrument (Abhängige Variable und Skala)
 
-Direkt unterhalb der Stimulus-Darstellung wurde die primäre abhängige Variable (AV) – die unmittelbare Kaufwahrscheinlichkeit für ein eiweisshaltiges Produkt am Snackautomaten – mit folgendem exakten Fragetext erhoben:
+Unmittelbar unter dem Bild wurde die abhängige Variable – die subjektive Kaufwahrscheinlichkeit – mit folgendem Wortlaut erfasst:
 
 > «Wie wahrscheinlich ist es, dass du dir jetzt direkt etwas Nahrhaftes am Automaten holst (z.B. einen Proteinshake oder eine andere Mahlzeit mit Eiweiss)?»
 
-Die Beantwortung erfolgte über einen kontinuierlichen **Schieberegler (Slider) von 0 bis 100 %**, wobei `0 %` für *äusserst unwahrscheinlich* und `100 %` für *äusserst wahrscheinlich* stand. Durch die feine Abstufung in ganzzahligen Prozentpunkten weist die abhängige Variable ein metrisches (intervall- bzw. verhältnisskaliertes) Skalenniveau auf und erlaubt sowohl parametrische Mittelwertvergleiche als auch lineare Regressionsmodelle.
+Als Antwortformat diente ein kontinuierlicher **Schieberegler von 0 bis 100 %** (`0 %` = *äusserst unwahrscheinlich* bis `100 %` = *äusserst wahrscheinlich*). Da der Regler feingranular in einzelnen Prozentpunkten bewegt werden konnte, behandeln wir die Variable in der Hauptanalyse als metrisch skaliert und sichern die Ergebnisse aufgrund der beidseitigen Skalenbegrenzung zusätzlich mit verteilungsfreien Verfahren und Bootstrapping ab.
 
 ## Soziodemografische Kontroll- und Systemvariablen
 
-Am Ende des Fragebogens wurden soziodemografische Merkmale erhoben, um die Stichprobe transparent zu beschreiben, das Gelingen der Randomisierung zu überprüfen und in multiplen Regressionsmodellen statistisch für Drittvariablen zu kontrollieren:
+Im Schlussteil des Fragebogens wurden relevante Hintergrundvariablen erhoben, um die Stichprobe zu beschreiben, das Gelingen der Zufallszuweisung zu prüfen und mögliche Moderationseffekte zu untersuchen:
 
-- **Alter:** Offene Zahleneingabe einer positiven ganzen Zahl in Jahren (metrisch / verhältnisskaliert).
+- **Alter:** Offene Eingabe einer positiven ganzen Zahl in Jahren (metrisch skaliert).
 - **Geschlecht:** Auswahl über Radiobuttons mit vordefinierten Kategorien (nominalskaliert).
-- **Höchster Ausbildungsgrad:** Auswahl über Radiobuttons mit aufsteigend geordneten Bildungsabschlüssen (ordinalskaliert).
-- **Monatliches Einkommen:** Auswahl über Radiobuttons mit aufsteigend geordneten Einkommensklassen in Schweizer Franken (ordinalskaliert).
-- **Psychologiestudium:** Binäre Schlussfrage *«Bist du Psychologiestudent\*in?»* über Radiobuttons mit den Ausprägungen *Ja* und *Nein* (nominalskaliert), um eine mögliche Vertrautheit mit verhaltenswissenschaftlichen Nudges zu erfassen.
-- **Unipark-Systemvariablen:** Fortlaufende Teilnehmenden-Nummer (`lfdn`), Dispositionscode zum Teilnahmestatus (`dispcode`) sowie die gesamte Bearbeitungsdauer in Sekunden (`duration`).
+- **Höchster Ausbildungsgrad:** Auswahl über Radiobuttons mit aufsteigend geordneten Abschlüssen (ordinalskaliert).
+- **Monatliches Einkommen:** Auswahl über Radiobuttons mit geordneten Einkommensstufen in Schweizer Franken (ordinalskaliert).
+- **Psychologiestudium:** Binäre Schlussfrage *«Bist du Psychologiestudent\*in?»* (*Ja* / *Nein*, nominalskaliert). Diese Variable ist psychologisch besonders aufschlussreich, da Mitstudierende der Psychologie häufig bereits Wissen über Nudges und Urteilsheuristiken (*Persuasion Knowledge*) mitbringen und dadurch eventuell anders auf den Reim reagieren.
+- **Unipark-Systemvariablen:** Laufende Teilnehmenden-ID (`lfdn`), Teilnahmestatus (`dispcode`) und gesamte Bearbeitungsdauer in Sekunden (`duration`).
 
 # Datenaufbereitung und Statistische Analyse
 
-## Initialisierung, zentrale Einstellungen (`SETTINGS`) und APA-7-Hilfsfunktionen
+## Initialisierung, zentrale Einstellungen (`SETTINGS`) und Hilfsfunktionen
 
-Zur Gewährleistung vollständiger Reproduzierbarkeit bündelt dieser Initialisierungsschritt sämtliche Pakete, Zeitstempel-Ausgabepfade (`YYYY-MM-DD_HH-MIN_...`), das Variablen-Mapping für Unipark, die Grafikfarben sowie alle Ein- und Ausschlusskriterien in der zentralen Konfigurationsliste `SETTINGS`. Ergänzend werden Hilfsfunktionen definiert, die statistische Kennwerte, Tabellen und Abbildungen einheitlich nach den Vorgaben der APA (7. Auflage) formatieren und im interaktiven HTML-Bericht nachvollziehbare Ausführungsprotokolle pro Analyseschritt ausgeben.
+Damit die gesamte Auswertung auf Knopfdruck reproduzierbar bleibt, werden hier zunächst alle R-Pakete geladen sowie Dateipfade, Zeitstempel-Präfixe (`YYYY-MM-DD_HH-MIN_...`), Spaltennamen, Grafikfarben und Ausschlussregeln an einer einzigen zentralen Stelle (`SETTINGS`) festgelegt. Eine automatische Plausibilitätsprüfung kontrolliert diese Einstellungen direkt beim Start auf Tippfehler. Zusätzlich definieren wir Hilfsfunktionen für APA-7-konforme Tabellen, Zahlenformate und die im HTML-Bericht eingeblendeten Schritt-Protokolle.
 
 ```{r}
 #| label: setup-settings
 
 # ==============================================================================
-# 1. Load required CRAN packages quietly & resolve namespace precedence
+# 1. Load required CRAN packages quietly & manage namespace precedence
 # ==============================================================================
-# Why `car` loads prior to `tidyverse`: `car::recode` and `dplyr::recode` share
-# function names. Loading `tidyverse` second keeps `dplyr` verbs active while we
-# invoke `car::leveneTest` and `car::vif` explicitly via `car::`.
+# Why `car` is loaded before `tidyverse`: Both `car::recode` and `dplyr::recode`
+# export a function named `recode()`. Loading `tidyverse` second guarantees that
+# `dplyr` verbs remain the default in the global search path while `car` tests
+# (`car::leveneTest`, `car::vif`) are called explicitly via namespace prefix.
 suppressPackageStartupMessages({
   library(car)
   library(tidyverse)
@@ -178,8 +181,12 @@ suppressPackageStartupMessages({
 })
 
 # ==============================================================================
-# 2. Resolve shared run timestamp (`YYYY-MM-DD_HH-MIN`) across HTML & PDF passes
+# 2. Resolve a shared run timestamp (`YYYY-MM-DD_HH-MIN`) across render passes
 # ==============================================================================
+# Why this function reads `.quarto_run_timestamp`: When Quarto renders both HTML
+# and PDF sequentially, up to a minute can elapse between the two knitr passes.
+# Reading the pre-render timestamp file ensures that both passes write into the
+# exact same `YYYY-MM-DD_HH-MIN_...` folder rather than splitting across minutes.
 resolve_run_timestamp <- function(tz_name = "Europe/Zurich") {
   ts_file <- ".quarto_run_timestamp"
   if (file.exists(ts_file)) {
@@ -215,19 +222,21 @@ SETTINGS <- list(
     run_dir       = RUN_OUTPUT_DIR,
     plots_dir     = file.path(RUN_OUTPUT_DIR, paste0(RUN_TIMESTAMP, "_plots")),
     tables_dir    = file.path(RUN_OUTPUT_DIR, paste0(RUN_TIMESTAMP, "_tables")),
-    csv_delim     = ";",     # ";" = Unipark default; NULL = auto-detect
+    csv_delim     = ";",     # ";" = Unipark DACH default; NULL = auto-detect
     csv_encoding  = "UTF-8",
-    save_plots    = TRUE,
+    save_plots    = TRUE,    # Save every figure as 300-DPI PNG + vector PDF
     plot_dpi      = 300,
     plot_width    = 8.5,
-    plot_height   = 5.2
+    plot_height   = 5.1
   ),
 
   # ----------------------------------------------------------------------------
   # B. Unipark System Missing Codes
   # ----------------------------------------------------------------------------
-  # Unipark encodes missing answers as negative integers:
-  # -77 = not seen, -99 = skipped, -66 = filter skip, -88 = system missing
+  # Why explicit missing codes are critical: Questback/Tivian Unipark exports
+  # negative integers (-77 = not seen, -99 = item skipped, -66 = filter skip,
+  # -88 = system missing) instead of empty cells. Leaving them numeric would
+  # severely distort means, standard deviations, and regression slopes.
   missing_codes = c(-77L, -66L, -99L, -88L),
 
   # ----------------------------------------------------------------------------
@@ -316,29 +325,55 @@ SETTINGS <- list(
   # ----------------------------------------------------------------------------
   # F. Graph Colors & Visual Theme Settings
   # ----------------------------------------------------------------------------
+  # Why separate subgroup colors (`col_sub_no`, `col_sub_yes`) are defined:
+  # Using steel-blue & coral-red exclusively for the experimental conditions
+  # avoids visual interference when plotting third variables (e.g. psychology
+  # student status in Figure 6), which instead receive petrol & violet.
   design = list(
-    col_control      = "#2B5C8F", # Steel-blue for Control Group
-    col_experimental = "#D9483B", # Chili coral-red for Experimental Group
+    col_control      = "#2B5C8F", # Steel-blue for Control Group (no rhyme)
+    col_experimental = "#D9483B", # Chili coral-red for Experimental Group (rhyme)
+    col_sub_no       = "#0F766E", # Deep petrol for Non-Psychology subgroup
+    col_sub_yes      = "#7E22CE", # Warm violet for Psychology-Student subgroup
     col_neutral      = "#5C677D", # Neutral slate for reference lines
     col_accent       = "#E09F3E", # Warm amber for focal points / thresholds
     col_included     = "#2A9D8F", # Teal-green for retained cases in Consort plot
     col_excluded     = "#C85A53", # Muted crimson for excluded cases in Consort plot
-    base_font_size   = 11.5
+    base_font_size   = 11.0
   ),
 
   # ----------------------------------------------------------------------------
-  # G. Statistical Inference & Reproducibility Parameters
+  # G. Statistical Inference, Bootstrap & Equivalence Parameters
   # ----------------------------------------------------------------------------
   stats = list(
-    alpha        = 0.05,
-    target_power = 0.80,
-    seed         = 2026102L
+    alpha          = 0.05,     # Nominal Type-I error rate
+    target_power   = 0.80,     # Conventional 80 % power benchmark (1 - beta)
+    bootstrap_iter = 2000L,    # Resamples for distribution-free 95 % CI
+    sesoi_points   = 5.0,      # Smallest Effect Size of Interest (+/- 5 %-points) for TOST
+    seed           = 2026102L  # Fixed RNG seed for exact reproducibility
   )
 )
 
+# Defensive configuration validator catching accidental user typos early
+validate_settings <- function(cfg) {
+  stopifnot(
+    "alpha must lie strictly between 0 and 1" =
+      is.numeric(cfg$stats$alpha) && cfg$stats$alpha > 0 && cfg$stats$alpha < 1,
+    "target_power must lie strictly between 0 and 1" =
+      is.numeric(cfg$stats$target_power) && cfg$stats$target_power > 0 && cfg$stats$target_power < 1,
+    "min_age must be smaller than max_age" =
+      cfg$filters$min_age < cfg$filters$max_age,
+    "min_duration_sec must be smaller than max_duration_sec" =
+      cfg$filters$min_duration_sec < cfg$filters$max_duration_sec,
+    "slider_min must be smaller than slider_max" =
+      cfg$coding$slider_min < cfg$coding$slider_max
+  )
+  invisible(TRUE)
+}
+validate_settings(SETTINGS)
+
 set.seed(SETTINGS$stats$seed)
 
-# Create timestamped output subdirectories immediately
+# Create timestamped output subdirectories for plots and CSV tables
 dir.create(SETTINGS$paths$plots_dir,  recursive = TRUE, showWarnings = FALSE)
 dir.create(SETTINGS$paths$tables_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -348,15 +383,17 @@ GROUP_PALETTE <- setNames(
 )
 
 # ==============================================================================
-# 4. APA-7 Theme, Formatting, Logging & Export Helper Functions
+# 4. APA-7 ggplot2 Theme, Formatting, Logging & Table Helper Functions
 # ==============================================================================
+# Custom ggplot2 theme aligned to full plot margins (`plot.title.position = "plot"`)
+# so long German titles and legends never shift or clip against wide y-axis labels.
 theme_chili <- function(base_size = SETTINGS$design$base_font_size) {
   theme_minimal(base_size = base_size) +
     theme(
       plot.title.position   = "plot",
       plot.caption.position = "plot",
-      plot.margin           = margin(t = 14, r = 20, b = 14, l = 14),
-      plot.title            = element_text(face = "bold", size = base_size * 1.06, color = "#0F172A"),
+      plot.margin           = margin(t = 12, r = 22, b = 12, l = 12),
+      plot.title            = element_text(face = "bold", size = base_size * 1.04, color = "#0F172A"),
       plot.subtitle         = element_text(size = base_size * 0.87, color = "#475569", margin = margin(b = 10)),
       plot.caption          = element_text(size = base_size * 0.78, color = "#475569", hjust = 0, margin = margin(t = 8)),
       axis.title            = element_text(face = "bold", size = base_size * 0.90, color = "#1E293B"),
@@ -373,7 +410,7 @@ theme_chili <- function(base_size = SETTINGS$design$base_font_size) {
 }
 theme_set(theme_chili())
 
-# Print transparent execution logs in interactive HTML while keeping PDF crisp
+# Emit readable execution summaries in interactive HTML while keeping PDF clean
 log_step <- function(step_title, lines) {
   if (knitr::is_html_output()) {
     cat(paste0("=== [Ausführungsprotokoll: ", step_title, "] ===\n"))
@@ -384,15 +421,18 @@ log_step <- function(step_title, lines) {
   invisible(NULL)
 }
 
+# Fixed-decimal numeric formatter returning character strings for inline reporting
 fmt_num <- function(x, digits = 2) {
   ifelse(is.na(x), "NA", formatC(x, format = "f", digits = digits))
 }
 
+# Percentage formatter appending a space and percent sign per Swiss/German style
 fmt_pct <- function(x, digits = 1) {
   paste0(fmt_num(x, digits = digits), " %")
 }
 
-# APA-7 p-value formatter (no leading zero; "< .001" or "= .xxx")
+# APA-7 inline p-value formatter: omits leading zero because p is bounded [0, 1]
+# and prints "< .001" instead of "= .000" for very small probabilities.
 fmt_p <- function(p) {
   vapply(p, function(val) {
     if (is.na(val)) return("= NA")
@@ -401,6 +441,7 @@ fmt_p <- function(p) {
   }, character(1L))
 }
 
+# Compact APA-7 p-value formatter for table columns (omits leading "=" sign)
 fmt_p_cell <- function(p) {
   vapply(p, function(val) {
     if (is.na(val)) return("–")
@@ -409,12 +450,14 @@ fmt_p_cell <- function(p) {
   }, character(1L))
 }
 
+# Confidence-interval formatter producing "[lower, upper]" strings
 fmt_ci <- function(low, high, digits = 2) {
   paste0("[", fmt_num(low, digits), ", ", fmt_num(high, digits), "]")
 }
 
+# Verbal effect-size classifier following Cohen's (1988) d benchmarks
 classify_cohens_d <- function(d_val, form = c("adjective", "noun")) {
-  form <- match.arg(form)
+  form  <- match.arg(form)
   abs_d <- abs(d_val)
   if (is.na(abs_d)) {
     return(if (form == "adjective") "nicht bestimmbaren" else "nicht bestimmbarer Effekt")
@@ -430,7 +473,7 @@ classify_cohens_d <- function(d_val, form = c("adjective", "noun")) {
   }
 }
 
-# Save plots with `YYYY-MM-DD_HH-MIN_` prefix in both 300-DPI PNG and vector PDF
+# Save every ggplot2 figure with `YYYY-MM-DD_HH-MIN_` prefix as PNG (300 dpi) & PDF
 save_pub_plot <- function(plot_obj, stem_name,
                           width = SETTINGS$paths$plot_width,
                           height = SETTINGS$paths$plot_height) {
@@ -445,7 +488,7 @@ save_pub_plot <- function(plot_obj, stem_name,
   invisible(png_path)
 }
 
-# Save summary tables with `YYYY-MM-DD_HH-MIN_` prefix as UTF-8 CSV
+# Export data frames as UTF-8 CSV tables with `YYYY-MM-DD_HH-MIN_` prefix
 save_table_csv <- function(df_obj, stem_name) {
   prefixed <- paste0(SETTINGS$paths$run_timestamp, "_", stem_name)
   out_path <- file.path(SETTINGS$paths$tables_dir, paste0(prefixed, ".csv"))
@@ -453,10 +496,9 @@ save_table_csv <- function(df_obj, stem_name) {
   invisible(out_path)
 }
 
-# APA-7 adaptive table renderer:
-#   - HTML: Interactive searchable/sortable/filterable DT DataTable
-#   - PDF : Classic APA-7 three-line booktabs table (no vertical rules, no zebra
-#           striping, bold Table X label + italic title via KOMA-Script, note)
+# Dual-format APA-7 table renderer:
+#   - HTML: Interactive DT widget with German UI labels, sorting, search & filters
+#   - PDF : Classic three-line APA-7 `booktabs` table with KOMA italic caption & note
 render_apa_table <- function(df_obj, caption = NULL, note = NULL,
                              filter_pos = "none", page_len = 12, bar_col = NULL) {
   if (knitr::is_html_output()) {
@@ -493,7 +535,7 @@ render_apa_table <- function(df_obj, caption = NULL, note = NULL,
           paginate     = list(previous = "Zurück", `next` = "Weiter")
         )
       ),
-      class = " hover compact row-border"
+      class = "hover compact row-border"
     )
     if (!is.null(bar_col) && bar_col %in% names(df_obj)) {
       dt_widget <- dt_widget |>
@@ -543,9 +585,10 @@ log_step(
   c(
     sprintf("Aktiver Lauf-Zeitstempel (Europe/Zurich): %s", SETTINGS$paths$run_timestamp),
     sprintf("Ziel-Output-Ordner: %s/", SETTINGS$paths$run_dir),
-    sprintf("Quelldatei: %s | Zufalls-Seed: %d | Alpha-Niveau: %.2f",
-            SETTINGS$paths$input_file, SETTINGS$stats$seed, SETTINGS$stats$alpha),
-    sprintf("Aktive Filter: Vollständigkeit=%s, Altersgrenzen=[%d, %d] J., Speeder>=%d s, Max-Dauer<=%d s, Psych-Ausschluss=%s",
+    sprintf("Quelldatei: %s | Seed: %d | Alpha: %.2f | Bootstrap: B = %d | SESOI: +/- %.1f %%-Punkte",
+            SETTINGS$paths$input_file, SETTINGS$stats$seed, SETTINGS$stats$alpha,
+            SETTINGS$stats$bootstrap_iter, SETTINGS$stats$sesoi_points),
+    sprintf("Aktive Filter: Vollständigkeit=%s, Alter=[%d, %d] J., Speeder>=%d s, Max-Dauer<=%d s, Psych-Ausschluss=%s",
             SETTINGS$filters$filter_incomplete, SETTINGS$filters$min_age, SETTINGS$filters$max_age,
             SETTINGS$filters$min_duration_sec, SETTINGS$filters$max_duration_sec,
             SETTINGS$filters$exclude_psych_students)
@@ -555,13 +598,13 @@ log_step(
 
 ## Datenimport und Unipark-spezifische Datenbereinigung
 
-Der Rohdatensatz aus dem Eingabeordner `input/` wird eingelesen, auf Vollständigkeit der erwarteten Spalten geprüft und gemäss `SETTINGS$vars` in standardisierte Analysevariablen überführt. Unipark-Systemcodes für fehlende Angaben (`-77` nicht gesehen, `-99` nicht beantwortet, `-66` Filter, `-88` System-Missing) werden vor jeder numerischen Operation in echte `NA`-Werte konvertiert; anschliessend erhalten die Versuchsgruppe (`c_0002`) sowie alle ordinalen und nominalen Radiobutton-Variablen sprechende Faktorstufen.
+Als Nächstes lesen wir die Rohdaten aus dem Ordner `input/` ein und ordnen die kryptischen Unipark-Spaltennamen über `SETTINGS$vars` klaren Variablenbezeichnungen zu. Dabei wandeln wir alle Unipark-Negativcodes für fehlende Antworten (`-77` Seite nicht gesehen, `-99` Frage übersprungen, `-66` Filter, `-88` System-Missing) konsequent in echte `NA`-Werte um und versehen die Versuchsgruppe sowie alle Radiobutton-Antworten mit verständlichen deutschen Kategorienlabels.
 
 ```{r}
 #| label: data-import-cleaning
 
 # ==============================================================================
-# 1. Validate input file existence and detect CSV delimiter if needed
+# 1. Validate input file existence and auto-detect CSV delimiter if needed
 # ==============================================================================
 if (!file.exists(SETTINGS$paths$input_file)) {
   stop(sprintf(
@@ -611,14 +654,15 @@ if (length(missing_cols) > 0L) {
   ))
 }
 
-# Count raw Unipark negative codes across mapped columns for diagnostic reporting
-n_neg77_total <- sum(sapply(df_unipark_raw, function(col) sum(col == -77, na.rm = TRUE)))
-n_neg99_total <- sum(sapply(df_unipark_raw, function(col) sum(col == -99, na.rm = TRUE)))
-n_neg66_88    <- sum(sapply(df_unipark_raw, function(col) sum(col %in% c(-66, -88), na.rm = TRUE)))
+# Use type-safe `vapply()` to count raw Unipark negative codes across all columns
+n_neg77_total <- sum(vapply(df_unipark_raw, function(col) sum(col == -77, na.rm = TRUE), integer(1L)))
+n_neg99_total <- sum(vapply(df_unipark_raw, function(col) sum(col == -99, na.rm = TRUE), integer(1L)))
+n_neg66_88    <- sum(vapply(df_unipark_raw, function(col) sum(col %in% c(-66, -88), na.rm = TRUE), integer(1L)))
 
 # ==============================================================================
 # 3. Helper functions for Unipark missing-code scrubbing & defensive recoding
 # ==============================================================================
+# Convert Unipark negative sentinel integers and empty strings into proper R `NA`
 scrub_unipark_missings <- function(x, na_codes = SETTINGS$missing_codes) {
   if (is.numeric(x)) {
     x[x %in% na_codes] <- NA_real_
@@ -629,8 +673,10 @@ scrub_unipark_missings <- function(x, na_codes = SETTINGS$missing_codes) {
   x
 }
 
-# Defensive factor mapper: maps configured integer/string codes to clean labels
-# while automatically preserving any unexpected extra codes in real exports.
+# Defensive radio-button factor mapper:
+# Why defensive fallback matters: Before final questionnaire export, exact code
+# counts (e.g. 5 vs. 6 education options) may vary. Any valid unmapped code is
+# preserved automatically as "Kategorie X" rather than silently dropped to NA.
 recode_radio_factor <- function(x, level_map, ordered_flag = FALSE,
                                 extra_na_codes = integer(0)) {
   x_clean <- scrub_unipark_missings(x)
@@ -660,6 +706,7 @@ recode_radio_factor <- function(x, level_map, ordered_flag = FALSE,
   factor(recoded_chr, levels = target_levels, ordered = ordered_flag)
 }
 
+# Extract optional gender column safely (returns NA vector if gender = NULL)
 raw_gender_vec <- if (!is.null(SETTINGS$vars$gender) &&
                       SETTINGS$vars$gender %in% names(df_unipark_raw)) {
   df_unipark_raw[[SETTINGS$vars$gender]]
@@ -683,14 +730,18 @@ df_mapped <- tibble::tibble(
   gender_raw    = scrub_unipark_missings(raw_gender_vec)
 ) |>
   dplyr::mutate(
+    # Unipark assigns duration = -1 when a participant aborts early; set < 0 to NA
     duration      = ifelse(!is.na(duration_raw) & duration_raw >= 0, duration_raw, NA_real_),
+    # Apply optional slider offset (0 by default; -1 if exported on a 1..101 scale)
     purchase_prob = dv_raw + SETTINGS$coding$slider_offset,
     age           = age_raw,
+    # Factorize confirmed experimental condition (`c_0002`: 1 = Control, 2 = Rhyme)
     group = factor(
       as.character(group_raw),
       levels = names(SETTINGS$coding$group_levels),
       labels = unname(SETTINGS$coding$group_levels)
     ),
+    # Create ordered factors for ordinal variables + numeric rank counterparts
     education = recode_radio_factor(
       edu_raw,
       level_map    = SETTINGS$coding$education_levels,
@@ -704,6 +755,7 @@ df_mapped <- tibble::tibble(
       extra_na_codes = SETTINGS$coding$income_prefer_not_to_say_codes
     ),
     income_num = as.numeric(income),
+    # Create unordered factors for nominal control variables
     psych_student = recode_radio_factor(
       psych_raw,
       level_map    = SETTINGS$coding$psych_student_levels,
@@ -731,9 +783,9 @@ log_step(
 )
 ```
 
-## Mehrstufige Datenfilterung und transparentes Ausschlussprotokoll (Consort-Flow)
+## Mehrstufige Datenfilterung und Ausschlussprotokoll (Stichprobenfluss)
 
-Zur transparenten Qualitätssicherung durchläuft der Datensatz eine siebenteilige sequenzielle Filterkaskade gemäss den Parametern in `SETTINGS$filters` (vollständiger Abschluss über `dispcode`, vorhandene UV und AV, Skalenbereich `0–100 %`, Volljährigkeit ab `min_age`, Speeder-Grenze `min_duration_sec`, Langzeit-Obergrenze `max_duration_sec` sowie optional der Ausschluss von Psychologiestudierenden). Jede Stufe dokumentiert exakt die Anzahl ausgeschlossener und verbleibender Teilnehmender; parallel werden der **Prä-Bereinigungs-Datensatz (`df_pre`)**, der **bereinigte Hauptdatensatz (`df_clean`)** und der **Sensitivitätsdatensatz ohne Psychologiestudierende (`df_no_psych`)** für die nachfolgende Robustheitsprüfung bereitgestellt.
+Damit transparent nachvollziehbar ist, warum und an welcher Stelle Personen aus der Analyse ausgeschlossen werden, wenden wir alle Qualitätskriterien aus `SETTINGS$filters` Schritt für Schritt nacheinander an: vom vollständigen Fragebogenabschluss über gültige Angaben in UV und AV bis hin zur Volljährigkeit (`min_age = 18`), zur Mindest-Bearbeitungsdauer gegen unaufmerksames Durchklicken (`min_duration_sec = 45`) und zum optionalen Ausschluss von Psychologiestudierenden. Für spätere Robustheitschecks speichern wir sowohl den **Vor-Qualitätsfilter-Stand (`df_pre`)** als auch den **bereinigten Hauptdatensatz (`df_clean`)** und eine **Teilstichprobe ohne Psychologiestudierende (`df_no_psych`)**.
 
 ```{r}
 #| label: data-filtering-consort
@@ -741,34 +793,37 @@ Zur transparenten Qualitätssicherung durchläuft der Datensatz eine siebenteili
 # ==============================================================================
 # 1. Sequential multi-stage filter cascade controlled by `SETTINGS$filters`
 # ==============================================================================
+# Why sequential logging matters in empirical psychology: Reporting only the
+# final net sample N hides potential attrition bias. Logging each filter stage
+# follows CONSORT / JARS-Quant transparency standards.
 n_initial <- nrow(df_mapped)
 consort_steps <- list()
 
 add_consort_row <- function(step_id, label, param_txt, is_active, n_before, n_after) {
   n_excl <- n_before - n_after
   tibble::tibble(
-    Schritt                      = step_id,
-    Filterkriterium              = label,
-    Einstellung                  = param_txt,
-    Status                       = if (is_active) "Aktiv" else "Inaktiv",
-    `Ausgeschlossen (n)`         = n_excl,
-    `Ausgeschlossen (%)`         = round(100 * n_excl / max(n_initial, 1L), 1),
-    `Verbleibend / Included (n)` = n_after,
-    `Anteil Rohdaten (%)`        = round(100 * n_after / max(n_initial, 1L), 1)
+    Schritt                = step_id,
+    Filterkriterium        = label,
+    Einstellung            = param_txt,
+    Status                 = if (is_active) "Aktiv" else "Inaktiv",
+    `Ausgeschlossen (n)`   = n_excl,
+    `Ausgeschlossen (%)`   = round(100 * n_excl / max(n_initial, 1L), 1),
+    `Eingeschlossen (n)`   = n_after,
+    `Anteil Rohdaten (%)`  = round(100 * n_after / max(n_initial, 1L), 1)
   )
 }
 
 # Step 0: Gross Unipark raw sample
 df_curr <- df_mapped
 consort_steps[[1]] <- tibble::tibble(
-  Schritt                      = "0",
-  Filterkriterium              = "Brutto-Rohdatensatz (Unipark-Export)",
-  Einstellung                  = basename(SETTINGS$paths$input_file),
-  Status                       = "Basis",
-  `Ausgeschlossen (n)`         = 0L,
-  `Ausgeschlossen (%)`         = 0.0,
-  `Verbleibend / Included (n)` = nrow(df_curr),
-  `Anteil Rohdaten (%)`        = 100.0
+  Schritt               = "0",
+  Filterkriterium       = "Brutto-Rohdatensatz (Unipark-Export)",
+  Einstellung           = basename(SETTINGS$paths$input_file),
+  Status                = "Basis",
+  `Ausgeschlossen (n)`  = 0L,
+  `Ausgeschlossen (%)`  = 0.0,
+  `Eingeschlossen (n)`  = nrow(df_curr),
+  `Anteil Rohdaten (%)` = 100.0
 )
 
 # Step 1: Completed questionnaire (`dispcode` in 31, 32)
@@ -813,7 +868,7 @@ consort_steps[[4]] <- add_consort_row(
 # Snapshot `df_pre`: All formally valid UV/DV cases BEFORE quality/age/speeder filters
 df_pre <- df_curr
 
-# Step 4: Minimum & maximum age criterion (default >= 18 years for adulthood)
+# Step 4: Minimum & maximum age criterion (default >= 18 years for legal adulthood)
 n_prev <- nrow(df_curr)
 if (isTRUE(SETTINGS$filters$filter_age)) {
   df_curr <- df_curr |>
@@ -836,7 +891,7 @@ if (isTRUE(SETTINGS$filters$filter_speeders)) {
     dplyr::filter(!is.na(duration), duration >= SETTINGS$filters$min_duration_sec)
 }
 consort_steps[[6]] <- add_consort_row(
-  "5", "Ausschluss zu schneller Bearbeitung (Speeder-Filter)",
+  "5", "Ausschluss zu schneller Durchläufe (Speeder)",
   sprintf("Dauer >= %d Sek.", SETTINGS$filters$min_duration_sec),
   SETTINGS$filters$filter_speeders, n_prev, nrow(df_curr)
 )
@@ -853,7 +908,8 @@ consort_steps[[7]] <- add_consort_row(
   SETTINGS$filters$filter_slow_outliers, n_prev, nrow(df_curr)
 )
 
-# Snapshot `df_before_psych` & sensitivity snapshot without psychology students
+# Retain pre-psychology-exclusion snapshot so Moderation (Model 3) never breaks
+# even if a user toggles `exclude_psych_students = TRUE` in SETTINGS
 df_before_psych <- df_curr
 df_no_psych <- df_before_psych |>
   dplyr::filter(is.na(psych_student) | psych_student != "Ja")
@@ -876,28 +932,28 @@ consort_table <- dplyr::bind_rows(consort_steps)
 csv_consort   <- save_table_csv(consort_table, "tab01_consort_ausschlussprotokoll")
 
 # ==============================================================================
-# 2. Visual Attrition / Inclusion Cascade Chart (Consort Waterfall)
+# 2. Visual Sample-Flow / Exclusion Cascade Chart
 # ==============================================================================
 consort_label_vec <- stringr::str_wrap(
   paste0("Schritt ", consort_table$Schritt, ": ", consort_table$Filterkriterium),
-  width = 42
+  width = 40
 )
 
 consort_plot_df <- consort_table |>
   dplyr::mutate(
     step_label     = factor(consort_label_vec, levels = rev(consort_label_vec)),
-    Verbleibend    = `Verbleibend / Included (n)`,
+    Eingeschlossen = `Eingeschlossen (n)`,
     Ausgeschlossen = `Ausgeschlossen (n)`
   ) |>
   tidyr::pivot_longer(
-    cols      = c("Verbleibend", "Ausgeschlossen"),
+    cols      = c("Eingeschlossen", "Ausgeschlossen"),
     names_to  = "Kategorie",
     values_to = "Anzahl"
   ) |>
   dplyr::mutate(
     Kategorie = factor(
       Kategorie,
-      levels = c("Ausgeschlossen", "Verbleibend"),
+      levels = c("Ausgeschlossen", "Eingeschlossen"),
       labels = c("Im Schritt ausgeschlossen", "Weiterhin eingeschlossen")
     )
   )
@@ -910,12 +966,12 @@ p_consort <- ggplot(consort_plot_df, aes(x = Anzahl, y = step_label, fill = Kate
         step_label = factor(consort_label_vec, levels = rev(consort_label_vec))
       ),
     aes(
-      x     = `Verbleibend / Included (n)` + `Ausgeschlossen (n)` + max(n_initial * 0.02, 2),
+      x     = `Eingeschlossen (n)` + `Ausgeschlossen (n)` + max(n_initial * 0.02, 2),
       y     = step_label,
-      label = sprintf("n = %d (-%d)", `Verbleibend / Included (n)`, `Ausgeschlossen (n)`)
+      label = sprintf("n = %d (-%d)", `Eingeschlossen (n)`, `Ausgeschlossen (n)`)
     ),
     inherit.aes = FALSE,
-    hjust = 0, size = 3.1, fontface = "bold", color = "#1E293B"
+    hjust = 0, size = 3.05, fontface = "bold", color = "#1E293B"
   ) +
   scale_fill_manual(
     values = c(
@@ -925,21 +981,21 @@ p_consort <- ggplot(consort_plot_df, aes(x = Anzahl, y = step_label, fill = Kate
   ) +
   scale_x_continuous(expand = expansion(mult = c(0, 0.28))) +
   labs(
-    title    = "Abbildung 1: Sequenzielles Datenbereinigungs- und Ausschlussprotokoll",
+    title    = "Abbildung 1: Stichprobenfluss und Ausschlussprotokoll der Bereinigung",
     subtitle = sprintf(
       "Von N = %d Rohfällen verbleiben nach allen aktiven Qualitätsfiltern n = %d gültige Fälle (%.1f %%)",
       n_initial, nrow(df_clean), 100 * nrow(df_clean) / n_initial
     ),
     x        = "Anzahl Teilnehmende",
     y        = NULL,
-    fill     = "Teilnahmestatus:",
-    caption  = "Anmerkung. Alle Ausschlusskriterien sind zentral in Kapitel 3.1 (SETTINGS$filters) parametrisiert."
+    fill     = "Status:",
+    caption  = "Anmerkung. Alle Ausschlusskriterien sind zentral in Kapitel 3.1 (SETTINGS$filters) anpassbar."
   )
 
-png_consort <- save_pub_plot(p_consort, "abb01_consort_ausschlussprotokoll", width = 9.2, height = 5.4)
+png_consort <- save_pub_plot(p_consort, "abb01_consort_ausschlussprotokoll", width = 9.0, height = 5.3)
 
 log_step(
-  "3.3 Mehrstufige Filterkaskade (Consort-Flow)",
+  "3.3 Mehrstufige Filterkaskade (Stichprobenfluss)",
   c(
     sprintf("Brutto N = %d -> Prä-Qualitätsfilter (df_pre) n = %d -> Hauptdatensatz (df_clean) n = %d (%.1f %%)",
             n_initial, nrow(df_pre), nrow(df_clean), 100 * nrow(df_clean) / n_initial),
@@ -950,15 +1006,15 @@ log_step(
 
 render_apa_table(
   consort_table,
-  caption  = "Tabelle 1: Sequenzielles Ausschlussprotokoll (Consort-Flow) der Datenbereinigung",
-  note     = "Prozentangaben beziehen sich jeweils auf den Brutto-Rohdatensatz (Schritt 0).",
+  caption  = "Tabelle 1: Sequenzielles Ausschlussprotokoll (Stichprobenfluss) der Datenbereinigung",
+  note     = "Prozentangaben beziehen sich jeweils auf den Brutto-Rohdatensatz aus Unipark (Schritt 0).",
   page_len = 10
 )
 ```
 
 ::: {.content-visible when-format="html"}
 ::: {.panel-tabset}
-### Interaktiver Consort-Flow (Hover-Details)
+### Interaktiver Stichprobenfluss (Hover-Details)
 ```{r}
 #| label: consort-plot-html
 #| echo: false
@@ -981,6 +1037,8 @@ p_consort
 ```{r}
 #| label: consort-plot-pdf
 #| echo: false
+#| fig-width: 9.0
+#| fig-height: 5.3
 p_consort
 ```
 :::
@@ -989,14 +1047,17 @@ p_consort
 
 ### Teil A: A-priori-, Post-hoc- und Sensitivitäts-Power-Analyse
 
-Zur Beurteilung der statistischen Teststärke ($1 - \beta$) werden zunächst die *A-priori* benötigten Stichprobengrössen für kleine ($d = 0.20$), mittlere ($d = 0.50$) und grosse Effekte ($d = 0.80$) bei $\alpha = .05$ und einer Ziel-Power von $.80$ berechnet. Anschliessend werden anhand der tatsächlichen Gruppengrössen im bereinigten Datensatz die kleinste mit $80\,\%$ Teststärke nachweisbare Effektgrösse (*Minimal Detectable Effect Size*, MDES) sowie die erreichte *Post-hoc*-Power ermittelt und als Power-Kurvenschar visualisiert.
+Um einschätzen zu können, wie aussagekräftig unsere Stichprobengrösse ist, vergleichen wir die theoretisch benötigten Fallzahlen (*A-priori*-Planung für kleine, mittlere und grosse Effekte nach Cohen bei $\alpha = .05$ und $80\,\%$ Ziel-Power) mit unserer tatsächlich erreichten bereinigten Stichprobe. Über eine Sensitivitätsanalyse berechnen wir zudem die kleinste Effektgrösse, die unser Experiment mit $80\,\%$ Teststärke zuverlässig aufdecken kann (*Minimal Detectable Effect Size*, MDES).
 
 ```{r}
 #| label: power-analysis
 
 # ==============================================================================
-# 1. A-priori sample size planning for standard benchmark effect sizes
+# 1. A-priori sample size planning for Cohen's (1988) standard effect benchmarks
 # ==============================================================================
+# Why both two-sided and one-sided sample sizes are computed: Although H1 is
+# directional (Rhyme > Control), psychological journals routinely require
+# two-sided alpha = .05 protection against unexpected backfire effects.
 alpha_lvl   <- SETTINGS$stats$alpha
 power_goal  <- SETTINGS$stats$target_power
 benchmark_d <- c("Kleiner Effekt (d = 0.20)"   = 0.20,
@@ -1023,8 +1084,11 @@ apriori_rows <- lapply(names(benchmark_d), function(lbl) {
 power_apriori_table <- dplyr::bind_rows(apriori_rows)
 
 # ==============================================================================
-# 2. Post-hoc & sensitivity analysis (MDES) with actual cleaned group sizes
+# 2. Sensitivity (MDES) & Post-hoc power using `pwr::pwr.t2n.test`
 # ==============================================================================
+# Why `pwr.t2n.test` is used instead of `pwr.t.test`: Pure randomization in
+# Unipark rarely yields exact 50:50 group splits after cleaning; `pwr.t2n.test`
+# accounts accurately for unequal group sizes n1 and n2.
 grp_counts    <- table(df_clean$group)
 n_ctrl_clean  <- as.integer(grp_counts[1])
 n_exp_clean   <- as.integer(grp_counts[2])
@@ -1096,7 +1160,7 @@ p_power <- ggplot(power_curve_df, aes(x = n_per_group, y = Power, color = Effekt
     "label",
     x = n_avg_group + 4, y = 0.16,
     label = sprintf("Aktuelles n/Gruppe = %.1f\n(MDES zweiseitig: d = %.2f)", n_avg_group, mdes_two),
-    hjust = 0, size = 3.2, fontface = "bold",
+    hjust = 0, size = 3.1, fontface = "bold",
     fill = "#FFF5F5", color = SETTINGS$design$col_experimental
   ) +
   scale_y_continuous(labels = scales::percent_format(accuracy = 1), limits = c(0, 1)) +
@@ -1167,14 +1231,18 @@ p_power
 
 ### Teil B: Prä- vs. Post-Bereinigungs-Vergleich (Sensitivitätsanalyse)
 
-Um transparent zu prüfen, ob die Ergebnisse von einzelnen Filterentscheidungen abhängen, stellt diese Sensitivitätsanalyse die Stichprobenumfänge, Gruppenmittelwerte, Standardabweichungen, Effektstärken (Cohen's $d$ mit 95-%-KI) sowie parametrischen und nicht-parametrischen $p$-Werte über drei Auswertungsstufen hinweg gegenüber: vor Qualitätsfilterung (`df_pre`), nach regulärer Bereinigung (`df_clean`) und zusätzlich ohne Psychologiestudierende (`df_no_psych`).
+In der empirischen Verhaltensforschung sollte ein Befund nicht davon abhängen, ob einzelne Grenz- oder Speeder-Fälle ein- oder ausgeschlossen werden. Deshalb stellen wir die zentralen Kennwerte ($N$, $M$, $SD$, Cohen's $d$ und $p$-Werte) vor den Qualitätsfiltern (`df_pre`), nach regulärer Bereinigung (`df_clean`) sowie zusätzlich ohne Psychologiestudierende (`df_no_psych`) direkt nebeneinander dar.
 
 ```{r}
 #| label: pre-post-sensitivity
 
 # ==============================================================================
-# Standardized group-comparison evaluator across cleaning stages
+# Standardized group-comparison evaluator across data-cleaning stages
 # ==============================================================================
+# Why comparing `df_pre`, `df_clean`, and `df_no_psych` strengthens validity:
+# Researcher degrees of freedom in data cleaning (e.g. speeder cutoffs or
+# excluding domain-savvy psychology students) can unintentionally inflate false
+# positives. Reporting all three stages side-by-side demonstrates transparency.
 evaluate_dataset_stage <- function(data_stage, stage_label) {
   lvls   <- levels(data_stage$group)
   x_ctrl <- data_stage$purchase_prob[data_stage$group == lvls[1]]
@@ -1252,7 +1320,7 @@ render_apa_table(
 
 ### Stichprobenbeschreibung und interaktiver Soziodemografie-Explorer
 
-Zur vollständigen Charakterisierung der Untersuchungsstichprobe werden für alle metrischen Variablen ($N, M, SD, Mdn, IQR, \text{Min}, \text{Max}$) sowie für sämtliche kategorialen und ordinalen Kontrollvariablen absolute und relative Häufigkeiten gesamt und getrennt nach Versuchsgruppe bestimmt. Im interaktiven HTML-Dokument lassen sich die soziodemografischen Verteilungen und Einzelprofile zusätzlich live durchsuchen und spaltenweise filtern.
+Zunächst beschreiben wir die bereinigte Stichprobe anhand aller metrischen Kennwerte ($N, M, SD, Mdn, IQR, \text{Min}, \text{Max}$) sowie der Häufigkeitsverteilungen von Geschlecht, Ausbildung, Einkommen und Psychologiestudium – jeweils insgesamt und getrennt nach Versuchsgruppe. Im HTML-Bericht können die soziodemografischen Daten und Einzelpersonen zusätzlich über Such- und Spaltenfilter interaktiv erkundet werden.
 
 ```{r}
 #| label: descriptives-and-explorer
@@ -1260,6 +1328,9 @@ Zur vollständigen Charakterisierung der Untersuchungsstichprobe werden für all
 # ==============================================================================
 # 1. Metric descriptive statistics (Overall & by Group)
 # ==============================================================================
+# Why both parametric (M, SD) and robust non-parametric (Mdn, IQR) metrics are
+# reported: Bounded slider scales and response durations are frequently skewed,
+# so reporting both location/spread pairs gives a complete picture.
 summarise_metric_var <- function(df_in, var_col, var_label) {
   calc_block <- function(vec, grp_name) {
     vec_valid <- stats::na.omit(vec)
@@ -1437,7 +1508,7 @@ render_apa_table(
 
 ### Randomisierungscheck (Balance Check)
 
-Um zu überprüfen, ob die reine Zufallszuweisung in Unipark (`c_0002`) zu strukturell äquivalenten Gruppen geführt hat, werden alle erhobenen Hintergrundmerkmale inferenzstatistisch zwischen Kontroll- und Experimentalgruppe verglichen (Welch-$t$-Test für Alter, Mann-Whitney-$U$-Test für Bearbeitungsdauer sowie ordinale Bildungs- und Einkommensstufen, exakter Fisher-Test für nominale Merkmale).
+Mit einem Randomisierungscheck überprüfen wir, ob die Zufallszuweisung in Unipark tatsächlich zu zwei vergleichbaren Gruppen geführt hat. Dazu testen wir je nach Skalenniveau mittels Welch-$t$-Test, Mann-Whitney-$U$-Test oder exaktem Fisher-Test, ob sich Kontroll- und Experimentalgruppe in Alter, Bearbeitungszeit, Bildung, Einkommen, Psychologiestudium oder Geschlecht überzufällig unterscheiden.
 
 ```{r}
 #| label: randomization-balance-check
@@ -1445,6 +1516,12 @@ Um zu überprüfen, ob die reine Zufallszuweisung in Unipark (`c_0002`) zu struk
 # ==============================================================================
 # Statistical Balance Check across baseline sociodemographic & timing variables
 # ==============================================================================
+# Methodological rationale for test selection per scale type:
+#   - Age (metric): Welch t-test (robust against unequal group variances).
+#   - Duration (right-skewed metric) & Education/Income (ordinal): Wilcoxon-
+#     Mann-Whitney rank-sum test avoids invalid interval-normality assumptions.
+#   - Psychology student & Gender (nominal): Fisher's exact test stays valid
+#     even when small categories (e.g. "Divers") have expected counts < 5.
 lvls_grp <- levels(df_clean$group)
 g1_mask  <- df_clean$group == lvls_grp[1]
 g2_mask  <- df_clean$group == lvls_grp[2]
@@ -1541,7 +1618,7 @@ render_apa_table(
 
 ## Voraussetzungsprüfung (Annahmen-Diagnostik)
 
-Zur Überprüfung der statistischen Modellannahmen werden Normalverteilung (Shapiro-Wilk-Test, Schiefe, Exzess-Kurtosis, Q-Q-Diagramme), Varianzhomogenität (Median-zentrierter Levene-Test) sowie mögliche **Boden- (`0 %`) und Deckeneffekte (`100 %`)** an den Skalenrändern des Schiebereglers getrennt nach Versuchsgruppe analysiert.
+Bevor wir die Hypothesentests berechnen, prüfen wir die Verteilungsannahmen der Kaufwahrscheinlichkeit in beiden Gruppen über Shapiro-Wilk-Tests, Schiefe, Exzess-Kurtosis und Q-Q-Diagramme sowie die Varianzhomogenität über den robusten, am Median zentrierten Levene-Test (Brown-Forsythe). Da ein Schieberegler bei `0 %` und `100 %` natürlich begrenzt ist, prüfen wir ausserdem gezielt auf mögliche **Boden- und Deckeneffekte**.
 
 ```{r}
 #| label: assumption-diagnostics
@@ -1549,6 +1626,10 @@ Zur Überprüfung der statistischen Modellannahmen werden Normalverteilung (Shap
 # ==============================================================================
 # 1. Group-wise normality, skewness, kurtosis, and floor/ceiling diagnostics
 # ==============================================================================
+# Why Shapiro-Wilk is combined with visual Q-Q plots and floor/ceiling shares:
+# In larger samples (n > 50 per group), Shapiro-Wilk reacts sensitively to mild
+# rounding clusters, whereas the Central Limit Theorem keeps t-tests robust as
+# long as extreme skewness or severe floor/ceiling pile-ups do not dominate.
 diag_group_stats <- df_clean |>
   dplyr::group_by(group) |>
   dplyr::summarise(
@@ -1570,6 +1651,9 @@ diag_group_stats <- df_clean |>
     .groups      = "drop"
   )
 
+# Why `center = median` (Brown-Forsythe variant) is preferred over `center = mean`:
+# Centering absolute deviations at the group median maintains accurate Type-I
+# error control even when bounded slider distributions are asymmetric.
 levene_res <- car::leveneTest(purchase_prob ~ group, data = df_clean, center = median)
 levene_f   <- levene_res$`F value`[1]
 levene_df1 <- levene_res$Df[1]
@@ -1596,7 +1680,7 @@ p_qq <- ggplot(df_clean, aes(sample = purchase_prob, color = group)) +
   facet_wrap(~ group) +
   scale_color_manual(values = GROUP_PALETTE) +
   labs(
-    title    = "Abbildung 3: Normalverteilungs-Diagnostik (Q-Q-Diagramme je Versuchsgruppe)",
+    title    = "Abbildung 3: Normalverteilungs-Diagnostik (Q-Q-Diagramme je Gruppe)",
     subtitle = sprintf(
       "Brown-Forsythe / Levene-Test auf Varianzhomogenität: F(%d, %d) = %.2f, p %s",
       levene_df1, levene_df2, levene_f, fmt_p(levene_p)
@@ -1637,9 +1721,9 @@ render_apa_table(
 p_qq
 ```
 
-## Inferenzstatistik I: Parametrische t-Tests und nicht-parametrische Absicherung
+## Inferenzstatistik I: t-Tests, Mann-Whitney-U-Test, Bootstrapping und Äquivalenzcheck
 
-Zur Beantwortung der primären Forschungsfrage wird der **unabhängige Welch-$t$-Test** als robuster Haupttest herangezogen und durch den klassischen **Student-$t$-Test** sowie den verteilungsfreien **Mann-Whitney-$U$-Test** (Wilcoxon-Rangsummentest) abgesichert. Sämtliche Verfahren werden transparent sowohl konservativ zweiseitig als auch gerichtet einseitig ($H_1: \mu_{\text{Reim}} > \mu_{\text{Kontrolle}}$) mitsamt standardisierten Effektstärken (Cohen's $d$, Hedges' $g$, rang-biseriale Korrelation $r_{\text{rb}}$ und 95-%-Konfidenzintervallen) ausgewiesen.
+Als Hauptverfahren für den Gruppenvergleich nutzen wir den **unabhängigen Welch-$t$-Test**, da er nach methodischem Standard in der Psychologie auch ohne Vorab-Test auf Varianzgleichheit zuverlässig arbeitet. Zusätzlich sichern wir den Befund über den klassischen **Student-$t$-Test**, den verteilungsfreien **Mann-Whitney-$U$-Test**, ein **nicht-parametrisches Perzentil-Bootstrap-Konfidenzintervall** ($B = 2\,000$) sowie einen **Äquivalenztest (TOST)** gegen eine kleinste praktisch bedeutsame Differenz von $\pm 5$ Prozentpunkten ab.
 
 ```{r}
 #| label: inference-ttests-nonparametric
@@ -1647,6 +1731,11 @@ Zur Beantwortung der primären Forschungsfrage wird der **unabhängige Welch-$t$
 # ==============================================================================
 # 1. Parametric & non-parametric hypothesis tests (Experimental minus Control)
 # ==============================================================================
+# Why Welch's t-test is chosen as primary test (Delacre et al., 2017): Unlike
+# Student's t-test, Welch's Satterthwaite df adjustment prevents Type-I error
+# inflation under unequal variances AND avoids two-stage pre-testing bias.
+# Passing `x = dv_exp_clean` first ensures Delta M = M_Rhyme - M_Control > 0
+# corresponds to a positive nudge effect (`alternative = "greater"`).
 welch_two   <- stats::t.test(dv_exp_clean, dv_ctrl_clean, var.equal = FALSE, alternative = "two.sided")
 welch_one   <- stats::t.test(dv_exp_clean, dv_ctrl_clean, var.equal = FALSE, alternative = "greater")
 student_two <- stats::t.test(dv_exp_clean, dv_ctrl_clean, var.equal = TRUE,  alternative = "two.sided")
@@ -1655,7 +1744,28 @@ wilcox_two  <- stats::wilcox.test(dv_exp_clean, dv_ctrl_clean, alternative = "tw
 wilcox_one  <- stats::wilcox.test(dv_exp_clean, dv_ctrl_clean, alternative = "greater",   exact = FALSE)
 
 # ==============================================================================
-# 2. Standardized & non-parametric effect sizes with 95 % CIs
+# 2. Non-parametric Percentile Bootstrap (B = 2000) & TOST Equivalence Check
+# ==============================================================================
+# Why bootstrap CIs add value on 0-100 % sliders: Bounded slider responses with
+# focal rounding points violate strict continuity; resampling within each group
+# estimates the sampling distribution of Delta M without normality assumptions.
+set.seed(SETTINGS$stats$seed)
+boot_diffs <- replicate(SETTINGS$stats$bootstrap_iter, {
+  mean(sample(dv_exp_clean,  replace = TRUE)) -
+    mean(sample(dv_ctrl_clean, replace = TRUE))
+})
+boot_ci <- stats::quantile(boot_diffs, probs = c(0.025, 0.975), names = FALSE)
+
+# Two One-Sided Tests (TOST) against Smallest Effect Size of Interest (SESOI):
+# Essential if real data turn out non-significant, allowing us to distinguish
+# practical equivalence (|Delta M| < SESOI) from inconclusive low power.
+sesoi <- SETTINGS$stats$sesoi_points
+tost_lower <- stats::t.test(dv_exp_clean, dv_ctrl_clean, mu = -sesoi, var.equal = FALSE, alternative = "greater")
+tost_upper <- stats::t.test(dv_exp_clean, dv_ctrl_clean, mu =  sesoi, var.equal = FALSE, alternative = "less")
+tost_p     <- max(tost_lower$p.value, tost_upper$p.value)
+
+# ==============================================================================
+# 3. Standardized & non-parametric effect sizes with 95 % CIs
 # ==============================================================================
 es_cohen_d  <- effectsize::cohens_d(dv_exp_clean, dv_ctrl_clean, pooled_sd = TRUE, ci = 0.95)
 es_hedges_g <- effectsize::hedges_g(dv_exp_clean, dv_ctrl_clean, pooled_sd = TRUE, ci = 0.95)
@@ -1670,71 +1780,75 @@ ttest_summary_table <- tibble::tibble(
     "Welch-t-Test (Haupttest, zweiseitig)",
     "Welch-t-Test (gerichtet einseitig: Reim > Kontrolle)",
     "Klassischer Student-t-Test (zweiseitig)",
-    "Klassischer Student-t-Test (einseitig: Reim > Kontrolle)",
     "Mann-Whitney-U-Test / Wilcoxon (zweiseitig)",
-    "Mann-Whitney-U-Test / Wilcoxon (einseitig)"
+    "Mann-Whitney-U-Test / Wilcoxon (einseitig)",
+    sprintf("Perzentil-Bootstrap (%d Ziehungen)", SETTINGS$stats$bootstrap_iter),
+    sprintf("Äquivalenztest TOST (SESOI = +/- %.0f %%-Punkte)", sesoi)
   ),
   Teststatistik = c(
     sprintf("t(%.2f) = %.2f", welch_two$parameter, welch_two$statistic),
     sprintf("t(%.2f) = %.2f", welch_one$parameter, welch_one$statistic),
     sprintf("t(%d) = %.2f",   as.integer(student_two$parameter), student_two$statistic),
-    sprintf("t(%d) = %.2f",   as.integer(student_one$parameter), student_one$statistic),
     sprintf("W = %.0f",       wilcox_two$statistic),
-    sprintf("W = %.0f",       wilcox_one$statistic)
+    sprintf("W = %.0f",       wilcox_one$statistic),
+    sprintf("SE_boot = %.2f", stats::sd(boot_diffs)),
+    sprintf("t_TOST = %.2f",  ifelse(diff_mean >= 0, tost_upper$statistic, tost_lower$statistic))
   ),
   `p` = c(
     fmt_p_cell(welch_two$p.value),
     fmt_p_cell(welch_one$p.value),
     fmt_p_cell(student_two$p.value),
-    fmt_p_cell(student_one$p.value),
     fmt_p_cell(wilcox_two$p.value),
-    fmt_p_cell(wilcox_one$p.value)
+    fmt_p_cell(wilcox_one$p.value),
+    fmt_p_cell(2 * min(mean(boot_diffs <= 0), mean(boot_diffs >= 0))),
+    fmt_p_cell(tost_p)
   ),
   `Differenz [95-%-KI]` = c(
     sprintf("%+.2f %s", diff_mean, fmt_ci(ci_diff_low, ci_diff_high)),
     sprintf("%+.2f [>= %.2f]", diff_mean, welch_one$conf.int[1]),
     sprintf("%+.2f %s", diff_mean, fmt_ci(student_two$conf.int[1], student_two$conf.int[2])),
-    sprintf("%+.2f [>= %.2f]", diff_mean, student_one$conf.int[1]),
     sprintf("HL = %+.2f %s", wilcox_two$estimate, fmt_ci(wilcox_two$conf.int[1], wilcox_two$conf.int[2])),
-    sprintf("Delta Mdn = %+.2f", stats::median(dv_exp_clean) - stats::median(dv_ctrl_clean))
+    sprintf("Delta Mdn = %+.2f", stats::median(dv_exp_clean) - stats::median(dv_ctrl_clean)),
+    sprintf("%+.2f %s", diff_mean, fmt_ci(boot_ci[1], boot_ci[2])),
+    sprintf("Grenzen [-%.0f, +%.0f]", sesoi, sesoi)
   ),
   `Effektstärke [95-%-KI]` = c(
     sprintf("d = %.2f %s", es_cohen_d$Cohens_d, fmt_ci(es_cohen_d$CI_low, es_cohen_d$CI_high)),
     sprintf("g = %.2f %s", es_hedges_g$Hedges_g, fmt_ci(es_hedges_g$CI_low, es_hedges_g$CI_high)),
     sprintf("d = %.2f %s", es_cohen_d$Cohens_d, fmt_ci(es_cohen_d$CI_low, es_cohen_d$CI_high)),
-    sprintf("g = %.2f %s", es_hedges_g$Hedges_g, fmt_ci(es_hedges_g$CI_low, es_hedges_g$CI_high)),
     sprintf("r_rb = %.2f %s", es_r_rb$r_rank_biserial, fmt_ci(es_r_rb$CI_low, es_r_rb$CI_high)),
-    sprintf("r_rb = %.2f", es_r_rb$r_rank_biserial)
+    sprintf("r_rb = %.2f", es_r_rb$r_rank_biserial),
+    sprintf("d = %.2f", es_cohen_d$Cohens_d),
+    ifelse(tost_p < SETTINGS$stats$alpha, "Praktisch äquivalent", "Nicht äquivalent")
   )
 )
 
 csv_ttest <- save_table_csv(ttest_summary_table, "tab08_inferenzstatistik_gruppenvergleiche")
 
 log_step(
-  "3.7 Inferenzstatistik I (t-Tests & Mann-Whitney-U)",
+  "3.7 Inferenzstatistik I (t-Tests, Bootstrap & TOST)",
   c(
     sprintf("Welch-t(%.2f) = %.2f | p (zweiseitig) %s | p (einseitig) %s",
             welch_two$parameter, welch_two$statistic, fmt_p(welch_two$p.value), fmt_p(welch_one$p.value)),
-    sprintf("Mittelwertdifferenz: %+.2f %%-Punkte %s | Cohens d = %.2f %s (%s)",
-            diff_mean, fmt_ci(ci_diff_low, ci_diff_high), es_cohen_d$Cohens_d,
-            fmt_ci(es_cohen_d$CI_low, es_cohen_d$CI_high),
-            classify_cohens_d(es_cohen_d$Cohens_d, "noun")),
-    sprintf("Mann-Whitney-U: W = %.0f, p (zweiseitig) %s, r_rb = %.2f",
-            wilcox_two$statistic, fmt_p(wilcox_two$p.value), es_r_rb$r_rank_biserial)
+    sprintf("Delta M = %+.2f %%-Punkte | Parametrisches 95-%%-KI %s | Bootstrap 95-%%-KI %s",
+            diff_mean, fmt_ci(ci_diff_low, ci_diff_high), fmt_ci(boot_ci[1], boot_ci[2])),
+    sprintf("Effektstärken: Cohens d = %.2f (%s) | Hedges g = %.2f | r_rb = %.2f | TOST p %s",
+            es_cohen_d$Cohens_d, classify_cohens_d(es_cohen_d$Cohens_d, "noun"),
+            es_hedges_g$Hedges_g, es_r_rb$r_rank_biserial, fmt_p(tost_p))
   )
 )
 
 render_apa_table(
   ttest_summary_table,
-  caption  = "Tabelle 8: Parametrische und nicht-parametrische Gruppenvergleiche der Kaufwahrscheinlichkeit",
-  note     = "Positive Differenzen bedeuten höhere Werte in der Experimentalgruppe (mit Reim). HL = Hodges-Lehmann-Schätzer; d = Cohens d; g = Hedges g; r_rb = rang-biseriale Korrelation.",
-  page_len = 8
+  caption  = "Tabelle 8: Parametrische, nicht-parametrische und Bootstrap-basierte Gruppenvergleiche der Kaufwahrscheinlichkeit",
+  note     = "Positive Differenzen bedeuten höhere Werte in der Experimentalgruppe (mit Reim). HL = Hodges-Lehmann-Schätzer; d = Cohens d; g = Hedges g; r_rb = rang-biseriale Korrelation; TOST = Two One-Sided Tests.",
+  page_len = 10
 )
 ```
 
-## Inferenzstatistik II: Lineare Regressionsanalysen (Einfach, Multipel und Interaktion)
+## Inferenzstatistik II: Lineare Regressionsanalysen (Einfach, Multipel und Moderation)
 
-In drei hierarchisch aufgebauten Kleinstquadrate-Regressionen (OLS) wird zunächst der unbereinigte Gruppeneffekt geschätzt (**Modell 1**), anschliessend für Alter, Ausbildungsgrad, Einkommen und Psychologiestudium kontrolliert (**Modell 2**) und schliesslich über die Interaktion `Gruppe × Psychologiestudium` geprüft, ob fachliches Vorwissen die Nudge-Wirkung moderiert (**Modell 3**). Zusätzlich sichern Varianzinflationsfaktoren (`VIF`) gegen Multikollinearität ab.
+Über drei schrittweise aufgebaute lineare Regressionsmodelle (OLS) prüfen wir erstens den unbereinigten Gruppeneffekt (**Modell 1**), zweitens die Stabilität dieses Effekts unter statistischer Kontrolle von Alter, Ausbildung, Einkommen und Psychologiestudium (**Modell 2**) und drittens über die Interaktion `Gruppe × Psychologiestudium`, ob Psychologiestudierende aufgrund ihres Fachwissens anders auf den Reim-Nudge ansprechen (**Modell 3**). Ergänzend prüfen wir Multikollinearität (`VIF`) sowie einflussreiche Ausreisser über **Cook's Distance ($D_i$)**.
 
 ```{r}
 #| label: inference-regressions
@@ -1742,13 +1856,19 @@ In drei hierarchisch aufgebauten Kleinstquadrate-Regressionen (OLS) wird zunäch
 # ==============================================================================
 # 1. Estimate Models 1 (Simple), 2 (Covariate-Adjusted), and 3 (Moderation)
 # ==============================================================================
+# Why ordinal radio-button variables (`education_num`, `income_num`) enter as
+# linear rank steps in Model 2: R's ordered factors default to polynomial
+# contrasts (.L, .Q, .C, ^4) that consume 4 df each and complicate substantive
+# interpretation, whereas rank scores provide parsimonious linear adjustment.
 df_reg_base <- df_clean |>
   dplyr::mutate(
     psych_bin = ifelse(psych_student == "Ja", 1, ifelse(psych_student == "Nein", 0, NA_real_))
   )
 
+# Model 1: Bivariate OLS regression (mathematically equivalent to Student's t)
 mod1 <- stats::lm(purchase_prob ~ group, data = df_reg_base)
 
+# Defensively include only covariates with >= 2 observed distinct values
 candidate_covs <- c("age", "education_num", "income_num", "psych_bin")
 valid_covs <- candidate_covs[vapply(candidate_covs, function(v) {
   length(unique(stats::na.omit(df_reg_base[[v]]))) >= 2L
@@ -1759,6 +1879,8 @@ mod2_formula <- stats::as.formula(
 )
 mod2 <- stats::lm(mod2_formula, data = df_reg_base)
 
+# Model 3: Moderation analysis (`group * psych_ref_no`), using "Nein" as the
+# reference level so the main group slope reflects non-psychology respondents.
 df_mod3_source <- if (length(unique(stats::na.omit(df_clean$psych_student))) >= 2L) {
   df_clean
 } else {
@@ -1772,7 +1894,7 @@ df_mod3_source <- df_mod3_source |>
 mod3 <- stats::lm(purchase_prob ~ group * psych_ref_no, data = df_mod3_source)
 
 # ==============================================================================
-# 2. Extract APA-7 regression tables, standardized betas, and diagnostics
+# 2. Extract APA-7 regression tables, standardized betas, VIF & Cook's Distance
 # ==============================================================================
 pretty_term_labels <- c(
   "(Intercept)"                                       = "Konstante (Intercept)",
@@ -1785,6 +1907,7 @@ pretty_term_labels <- c(
   "groupExperimentalgruppe (mit Reim):psych_ref_noJa" = "Interaktion: Reim x Psychologiestudium (Ja)"
 )
 
+# Compute standardized Beta weights alongside unstandardized b and 95 % CIs
 extract_reg_table <- function(model_obj, model_name) {
   mf   <- stats::model.frame(model_obj)
   sd_y <- stats::sd(mf[[1]])
@@ -1808,12 +1931,13 @@ extract_reg_table <- function(model_obj, model_name) {
 reg_tidy_all <- dplyr::bind_rows(
   extract_reg_table(mod1, "Modell 1: Einfach"),
   extract_reg_table(mod2, "Modell 2: Multipel"),
-  extract_reg_table(mod3, "Modell 3: Interaktion")
+  extract_reg_table(mod3, "Modell 3: Moderation")
 )
 
 reg_display_table <- reg_tidy_all |>
   dplyr::select(Modell, Prädiktor, `b`, `SE`, `95-%-KI (b)`, `Beta`, `t`, `p`)
 
+# Summarize goodness-of-fit statistics (R^2, adjusted R^2, omnibus F, residual SD)
 extract_fit_row <- function(model_obj, model_name) {
   gl <- broom::glance(model_obj)
   tibble::tibble(
@@ -1823,7 +1947,7 @@ extract_fit_row <- function(model_obj, model_name) {
     `Korr. R²`    = fmt_num(gl$adj.r.squared, 3),
     `F-Statistik` = sprintf("F(%d, %d) = %.2f", as.integer(gl$df), as.integer(gl$df.residual), gl$statistic),
     `p`           = fmt_p_cell(gl$p.value),
-    `RMSE (SD_e)` = fmt_num(gl$sigma, 2)
+    `Residuen-SD` = fmt_num(gl$sigma, 2)
   )
 }
 
@@ -1833,8 +1957,12 @@ reg_fit_table <- dplyr::bind_rows(
   extract_fit_row(mod3, "Modell 3: AV ~ Gruppe * Psychologiestudium")
 )
 
+# Regression diagnostics: VIF (< 5 unproblematic) & Cook's Distance (< 1.0 safe)
 vif_values           <- if (length(stats::coef(mod2)) > 2L) car::vif(mod2) else c(group = 1.0)
 max_vif              <- max(as.numeric(vif_values), na.rm = TRUE)
+cooks_d_mod2         <- stats::cooks.distance(mod2)
+max_cooks_d          <- max(cooks_d_mod2, na.rm = TRUE)
+n_cook_gt1           <- sum(cooks_d_mod2 > 1.0, na.rm = TRUE)
 shapiro_resid_mod2_p <- stats::shapiro.test(stats::residuals(mod2))$p.value
 
 csv_reg_coef <- save_table_csv(reg_display_table, "tab09_regressionskoeffizienten_modelle1bis3")
@@ -1846,13 +1974,13 @@ p_inter_val <- if (nrow(inter_row) > 0L) inter_row$p.value[1] else NA_real_
 b_inter_val <- if (nrow(inter_row) > 0L) inter_row$estimate[1] else NA_real_
 
 log_step(
-  "3.8 Lineare Regressionsmodelle & Diagnostik",
+  "3.8 Lineare Regressionsmodelle & Einflussdiagnostik",
   c(
     sprintf("Modell 1 (n = %d): b_Reim = %.2f, R² = %.3f",
             stats::nobs(mod1), stats::coef(mod1)[2], broom::glance(mod1)$r.squared),
-    sprintf("Modell 2 (n = %d): b_Reim_adj = %.2f, R² = %.3f | Max. VIF = %.2f | Shapiro Residuen p %s",
+    sprintf("Modell 2 (n = %d): b_Reim_adj = %.2f, R² = %.3f | Max. VIF = %.2f | Max. Cooks D = %.3f (%d Fälle > 1.0)",
             stats::nobs(mod2), stats::coef(mod2)[2], broom::glance(mod2)$r.squared,
-            max_vif, fmt_p(shapiro_resid_mod2_p)),
+            max_vif, max_cooks_d, n_cook_gt1),
     sprintf("Modell 3 Moderation (n = %d): b_Interaktion = %+.2f, p %s",
             stats::nobs(mod3), b_inter_val, fmt_p(p_inter_val))
   )
@@ -1872,8 +2000,8 @@ render_apa_table(
 render_apa_table(
   reg_fit_table,
   caption  = "Tabelle 10: Modellgüte-Kennwerte der drei geschätzten Regressionsmodelle",
-  note     = sprintf("Maximaler Varianzinflationsfaktor in Modell 2: VIF = %.2f; Shapiro-Wilk-Test der Residuen in Modell 2: p %s.",
-                     max_vif, fmt_p(shapiro_resid_mod2_p)),
+  note     = sprintf("Diagnostik Modell 2: Max. VIF = %.2f; Max. Cooks Distanz D = %.3f; Shapiro-Wilk-Test der Residuen: p %s.",
+                     max_vif, max_cooks_d, fmt_p(shapiro_resid_mod2_p)),
   page_len = 5
 )
 ```
@@ -1882,7 +2010,7 @@ render_apa_table(
 
 ### Hauptgrafiken zum Gruppenvergleich und interaktiver Grafik-Explorer
 
-Die zentrale Ergebnisgrafik verbindet Kerndichte-Konturen, Boxplots, Einzelbeobachtungen sowie Gruppenmittelwerte samt 95-%-Konfidenzintervallen; ergänzend stellt ein überlagerter Histogramm- und Dichtevergleich die gesamte Verteilungsform dar. In der HTML-Version ermöglicht ein **interaktiver Grafik-Explorer** das dynamische Umschalten von Farbkodierungen und Teilstichproben-Filtern direkt im Browser.
+Um nicht nur Mittelwerte, sondern das gesamte Antwortverhalten sichtbar zu machen, kombiniert Abbildung 4 die Verteilungsform (Violinplot), Median und Quartile (Boxplot), alle Einzelwerte sowie den Gruppenmittelwert samt 95-%-Konfidenzintervall; Abbildung 5 ergänzt den direkten Dichtevergleich. Im HTML-Bericht erlaubt der **interaktive Grafik-Explorer** zudem, Punkt-Farben und Stichprobenfilter frei umzuschalten.
 
 ```{r}
 #| label: viz-main-and-interactive-explorer
@@ -1890,6 +2018,10 @@ Die zentrale Ergebnisgrafik verbindet Kerndichte-Konturen, Boxplots, Einzelbeoba
 # ==============================================================================
 # 1. Publication Plot: Violin + Boxplot + Raw Jitter + Mean & 95 % CI
 # ==============================================================================
+# Why layered Violin + Boxplot + Jitter + Mean-CI plots represent best practice:
+# Bar charts of means conceal skewness, bimodality, and sample size, whereas
+# showing raw data alongside parametric and non-parametric summaries gives full
+# visual transparency.
 grp_summary_plot <- df_clean |>
   dplyr::group_by(group) |>
   dplyr::summarise(
@@ -1902,7 +2034,11 @@ grp_summary_plot <- df_clean |>
     .groups = "drop"
   )
 
+grand_mean_dv <- mean(df_clean$purchase_prob, na.rm = TRUE)
+
 p_main_group <- ggplot(df_clean, aes(x = group, y = purchase_prob, fill = group, color = group)) +
+  geom_hline(yintercept = grand_mean_dv, linetype = "dotted",
+             color = SETTINGS$design$col_neutral, linewidth = 0.6) +
   geom_violin(alpha = 0.22, width = 0.68, trim = FALSE, color = NA) +
   geom_boxplot(width = 0.16, alpha = 0.45, outlier.shape = NA, color = "#1E293B", linewidth = 0.55) +
   geom_jitter(width = 0.09, height = 0, alpha = 0.52, size = 2.0, show.legend = FALSE) +
@@ -1926,7 +2062,7 @@ p_main_group <- ggplot(df_clean, aes(x = group, y = purchase_prob, fill = group,
       label = sprintf("M = %.1f %%\n95-%%-KI [%.1f, %.1f]", mean_dv, ci_low, ci_high)
     ),
     inherit.aes = FALSE,
-    size = 3.2, fontface = "bold", fill = "white", color = "#0F172A", alpha = 0.92
+    size = 3.15, fontface = "bold", fill = "white", color = "#0F172A", alpha = 0.92
   ) +
   scale_fill_manual(values = GROUP_PALETTE) +
   scale_color_manual(values = GROUP_PALETTE) +
@@ -1934,13 +2070,13 @@ p_main_group <- ggplot(df_clean, aes(x = group, y = purchase_prob, fill = group,
   labs(
     title    = "Abbildung 4: Kaufwahrscheinlichkeit am Snackautomaten nach Versuchsgruppe",
     subtitle = sprintf(
-      "Welch-t(%.2f) = %.2f, p %s (zweiseitig) | Cohens d = %.2f %s | N = %d",
-      welch_two$parameter, welch_two$statistic, fmt_p(welch_two$p.value),
-      es_cohen_d$Cohens_d, fmt_ci(es_cohen_d$CI_low, es_cohen_d$CI_high), nrow(df_clean)
+      "Delta M = %+.2f %%-Punkte | Welch-t(%.1f) = %.2f, p %s | Cohens d = %.2f %s",
+      diff_mean, welch_two$parameter, welch_two$statistic, fmt_p(welch_two$p.value),
+      es_cohen_d$Cohens_d, fmt_ci(es_cohen_d$CI_low, es_cohen_d$CI_high)
     ),
     x       = NULL,
     y       = "Kaufwahrscheinlichkeit am Automaten (%)",
-    caption = "Anmerkung. Weisse Raute mit Fehlerbalken = Gruppenmittelwert +/- 95-%-KI; Boxplot = Median und Interquartilsabstand."
+    caption = "Anmerkung. Weisse Raute = Gruppenmittelwert +/- 95-%-KI; Boxplot = Median & IQR; gepunktete Linie = Gesamtmittelwert."
   ) +
   theme(legend.position = "none")
 
@@ -1962,7 +2098,7 @@ p_density <- ggplot(df_clean, aes(x = purchase_prob, fill = group, color = group
   scale_color_manual(values = GROUP_PALETTE) +
   scale_x_continuous(breaks = seq(0, 100, 20), limits = c(0, 100)) +
   labs(
-    title    = "Abbildung 5: Verteilungsdichte der Kaufwahrscheinlichkeit nach Versuchsgruppe",
+    title    = "Abbildung 5: Verteilungsdichte der Kaufwahrscheinlichkeit je Gruppe",
     subtitle = "Überlagerte Histogramme (Klassenbreite 10 %-Punkte) und Kerndichteschätzungen",
     x        = "Kaufwahrscheinlichkeit (%)",
     y        = "Relative Dichte",
@@ -1976,6 +2112,10 @@ png_dens <- save_pub_plot(p_density, "abb04_verteilungsdichte_versuchsgruppen")
 # ==============================================================================
 # 3. Interactive HTML Plotly Explorer (Dynamic Coloring & Subset Filtering)
 # ==============================================================================
+# Why pre-built trace visibility masks are used: Self-contained Quarto HTML
+# reports run entirely client-side without a Shiny server. Pre-computing trace
+# indices per view allows instant dropdown switching of color encodings and
+# sample filters directly in the browser.
 if (knitr::is_html_output()) {
   set.seed(SETTINGS$stats$seed)
 
@@ -2012,7 +2152,7 @@ if (knitr::is_html_output()) {
       title_txt = "Interaktiver Explorer – Farbe: Psychologiestudium (Ja vs. Nein)",
       data      = df_clean |> dplyr::mutate(psych_lbl = forcats::fct_na_value_to_level(psych_student, "Keine Angabe")),
       col_var   = "psych_lbl",
-      palette   = c("#D9483B", "#2B5C8F", "#94A3B8")
+      palette   = c(SETTINGS$design$col_sub_yes, SETTINGS$design$col_sub_no, "#94A3B8")
     ),
     list(
       btn_label = "Farbe: Ausbildungsgrad",
@@ -2048,6 +2188,7 @@ if (knitr::is_html_output()) {
   view_trace_indices <- vector("list", length(explorer_views))
   trace_counter      <- 0L
 
+  # Add one boxplot trace plus one marker trace per color category for each view
   for (v_idx in seq_along(explorer_views)) {
     vw   <- explorer_views[[v_idx]]
     d_vw <- vw$data |>
@@ -2097,6 +2238,7 @@ if (knitr::is_html_output()) {
     view_trace_indices[[v_idx]] <- added_idx
   }
 
+  # Construct Plotly dropdown menu updating trace visibility and title text
   dropdown_buttons <- lapply(seq_along(explorer_views), function(v_idx) {
     vis_mask <- rep(FALSE, trace_counter)
     vis_mask[view_trace_indices[[v_idx]]] <- TRUE
@@ -2189,7 +2331,7 @@ p_density
 
 ### Subgruppenanalyse: Psychologiestudierende vs. Nicht-Psychologiestudierende
 
-Um differenziert zu beleuchten, ob Personen mit psychologischem Studium aufgrund möglicher Methoden- und Nudge-Kenntnisse schwächer auf den gereimten Hinweis ansprechen, werden Gruppenmittelwerte, Differenzmasse und Effektstärken getrennt nach Studienstatus ausgewiesen und als Interaktionsdiagramm visualisiert.
+Da Psychologiestudierende aus dem Studium oft wissen, wie sprachliche Nudges aufgebaut sind (*Persuasion Knowledge*), vergleichen wir den Effekt des Reims getrennt für beide Teilgruppen. Für eine klare visuelle Trennung von den Hauptgruppenfarben (Blau/Korallrot) verwenden wir in Abbildung 6 eine eigene, farbenblindfreundliche Farb- und Formkodierung (Petrol-Kreise vs. Violett-Dreiecke).
 
 ```{r}
 #| label: subgroup-psych-interaction
@@ -2197,6 +2339,10 @@ Um differenziert zu beleuchten, ob Personen mit psychologischem Studium aufgrund
 # ==============================================================================
 # Subgroup descriptive & effect-size comparison (Psych vs. Non-Psych)
 # ==============================================================================
+# Why distinct colors (`col_sub_no`, `col_sub_yes`) and point shapes are used:
+# Readers associate blue/coral with Control/Experimental from Figures 3-5.
+# Assigning petrol/violet + circle/triangle shapes to subgroup lines prevents
+# color-meaning interference and improves grayscale print legibility.
 subgroup_cells <- df_mod3_source |>
   dplyr::group_by(psych_student, group) |>
   dplyr::summarise(
@@ -2242,22 +2388,28 @@ subgroup_display_table <- subgroup_effects |>
 
 csv_sub <- save_table_csv(subgroup_display_table, "tab11_subgruppenanalyse_psychologiestudium")
 
+sub_palette <- c(
+  "Ja"   = SETTINGS$design$col_sub_yes,
+  "Nein" = SETTINGS$design$col_sub_no
+)
+
 p_interaction <- ggplot(
   subgroup_cells,
-  aes(x = group, y = M, color = psych_student, group = psych_student)
+  aes(x = group, y = M, color = psych_student, shape = psych_student, group = psych_student)
 ) +
   geom_jitter(
     data = df_mod3_source,
-    aes(x = group, y = purchase_prob, color = psych_student),
-    width = 0.10, alpha = 0.22, size = 1.7, inherit.aes = FALSE
+    aes(x = group, y = purchase_prob, color = psych_student, shape = psych_student),
+    width = 0.10, alpha = 0.22, size = 1.8, inherit.aes = FALSE
   ) +
   geom_line(linewidth = 1.2, position = position_dodge(width = 0.16)) +
   geom_errorbar(
     aes(ymin = ci_low, ymax = ci_high),
     width = 0.09, linewidth = 0.95, position = position_dodge(width = 0.16)
   ) +
-  geom_point(size = 3.8, position = position_dodge(width = 0.16)) +
-  scale_color_manual(values = c("Ja" = "#D9483B", "Nein" = "#2B5C8F")) +
+  geom_point(size = 3.9, position = position_dodge(width = 0.16)) +
+  scale_color_manual(values = sub_palette) +
+  scale_shape_manual(values = c("Ja" = 17, "Nein" = 16)) +
   scale_y_continuous(breaks = seq(0, 100, 20), limits = c(0, 100)) +
   labs(
     title    = "Abbildung 6: Interaktionsplot (Versuchsgruppe x Psychologiestudium)",
@@ -2268,7 +2420,8 @@ p_interaction <- ggplot(
     x       = NULL,
     y       = "Mittlere Kaufwahrscheinlichkeit (%)",
     color   = "Psychologiestudium:",
-    caption = "Anmerkung. Fehlerbalken repräsentieren 95-%-Konfidenzintervalle der Zellenmittelwerte."
+    shape   = "Psychologiestudium:",
+    caption = "Anmerkung. Fehlerbalken zeigen 95-%-Konfidenzintervalle der Zellenmittelwerte."
   )
 
 png_inter <- save_pub_plot(p_interaction, "abb06_interaktion_psychologiestudium")
@@ -2322,7 +2475,7 @@ p_interaction
 
 ### Zusammenhangsanalyse (Spearman-Rangkorrelationsmatrix)
 
-Zur Prüfung monotoner Zusammenhänge zwischen der angegebenen Kaufwahrscheinlichkeit, dem Alter, den ordinalen Stufen von Ausbildung und Einkommen sowie der Bearbeitungsdauer wird eine paarweise **Spearman-Rangkorrelationsmatrix ($\rho$)** berechnet und als Heatmap abgebildet.
+Um zu prüfen, ob die angegebene Kaufwahrscheinlichkeit unabhängig vom Nudge mit dem Alter, dem Bildungs- und Einkommensniveau oder der Bearbeitungsdauer zusammenhängt, berechnen wir paarweise **Spearman-Rangkorrelationen ($\rho$)**. Rangkorrelationen setzen keine lineare Intervallskalierung voraus und eignen sich daher ideal für ordinale Hintergrundmerkmale.
 
 ```{r}
 #| label: spearman-correlations
@@ -2330,6 +2483,10 @@ Zur Prüfung monotoner Zusammenhänge zwischen der angegebenen Kaufwahrscheinlic
 # ==============================================================================
 # Pairwise Spearman rank correlations across metric and ordinal variables
 # ==============================================================================
+# Why Spearman's rho is preferred over Pearson's r here: Education and income
+# are measured on ordinal radio-button categories, and completion times are
+# right-skewed. Spearman's rho captures monotonic associations accurately across
+# mixed metric/ordinal scales using pairwise complete observations.
 corr_vars_df <- df_clean |>
   dplyr::transmute(
     `Kaufwahrsch. (%)` = purchase_prob,
@@ -2360,6 +2517,7 @@ for (i in seq_len(n_vars)) {
   }
 }
 
+# Format APA-7 correlation matrix (diagonal represented as '–' in print table)
 corr_table_df <- as.data.frame(rho_mat)
 for (i in seq_len(n_vars)) {
   for (j in seq_len(n_vars)) {
@@ -2374,6 +2532,7 @@ for (i in seq_len(n_vars)) {
 corr_display_table <- tibble::as_tibble(corr_table_df, rownames = "Variable")
 csv_corr <- save_table_csv(corr_display_table, "tab12_spearman_rangkorrelationsmatrix")
 
+# Preserve logical variable ordering along the main heatmap diagonal
 corr_long_df <- expand.grid(Var1 = var_names, Var2 = rev(var_names), stringsAsFactors = FALSE) |>
   dplyr::rowwise() |>
   dplyr::mutate(
@@ -2453,14 +2612,17 @@ p_corr
 
 ### Antwortmuster- und Rundungsanalyse am Schieberegler
 
-Da Befragte auf kontinuierlichen `0–100-%`-Schiebereglern erfahrungsgemäss kognitive Ankerpunkte bevorzugen, prüft ein exakter Binomialtest, ob Antworten auf den fünf Viertelmarken (`0, 25, 50, 75, 100 %`) überzufällig häufiger auftreten als unter Gleichverteilung über alle `101` ganzzahligen Skalenwerte ($5 / 101 \approx 4.95\,\%$), und ob sich dieses Rundungsverhalten zwischen den Versuchsgruppen unterscheidet.
+Aus fragebogenmethodischer Sicht neigen Personen auf `0–100-%`-Schiebereglern dazu, prominente Ankerwerte wie Viertelmarken (`0, 25, 50, 75, 100 %`) oder runde Fünfer- und Zehnerschritte auszuwählen (*Response Heaping*). Wir prüfen per exaktem Binomialtest, ob Viertelmarken häufiger gewählt werden als bei gleichmässiger Nutzung aller `101` Skalenpunkte ($5 / 101 \approx 4.95\,\%$), und ob sich beide Versuchsgruppen darin unterscheiden.
 
 ```{r}
 #| label: slider-rounding-patterns
 
 # ==============================================================================
-# Analyze focal-point heaping (0, 25, 50, 75, 100 %) and 5/10-step rounding
+# Psychometric response-style check: Focal-point heaping on 0-100 % web sliders
 # ==============================================================================
+# Why testing focal rounding matters: Satisficing or cognitive anchoring can
+# cause spikes at 0, 25, 50, 75, and 100 %. Checking whether anchor usage is
+# balanced across experimental groups rules out differential response-style bias.
 focal_quarters <- c(0, 25, 50, 75, 100)
 
 df_rounding <- df_clean |>
@@ -2514,7 +2676,7 @@ p_rounding <- ggplot(spike_df, aes(x = iv_round, y = Häufigkeit, fill = Ankerty
   guides(fill = guide_legend(nrow = 2, byrow = TRUE)) +
   scale_x_continuous(breaks = seq(0, 100, 10), limits = c(-1, 101)) +
   labs(
-    title    = "Abbildung 8: Antwortmuster und Rundungspräferenzen auf dem 0-100-%-Schieberegler",
+    title    = "Abbildung 8: Antwortmuster und Ankerpunkte am Schieberegler (0-100 %)",
     subtitle = sprintf(
       "Viertel-Anker (0, 25, 50, 75, 100 %%): %.1f %% beobachtet vs. %.1f %% Erwartungswert (p %s)",
       pct_focal_obs, pct_focal_theo, fmt_p(binom_focal_res$p.value)
@@ -2577,7 +2739,7 @@ p_rounding
 
 ## Dynamische Textbausteine für die automatisierte APA-7-Berichterstattung
 
-Zur Sicherstellung einer fehlerfreien, vollständig datengetriebenen Ergebnisdarstellung bündelt dieser abschliessende Berechnungsschritt sämtliche statistischen Kennwerte und bedingten Interpretationsformulierungen (`ifelse()` / `case_when()`) in der Berichtsstruktur `RPT`, aus der sich Kapitel 4 und Kapitel 5 ausschliesslich speisen.
+Damit im Resultate- und Diskussionsteil keine einzige Zahl von Hand eingetragen werden muss, bereitet dieser letzte Codeblock alle statistischen Kennwerte und automatischen Textentscheidungen (`ifelse()` / `case_when()`) in der Liste `RPT` auf. Sobald später der echte Unipark-Datensatz hinterlegt wird, passen sich Zahlen, Effektstärken-Einordnungen und Hypothesenentscheidungen im Fliesstext von selbst an.
 
 ```{r}
 #| label: dynamic-reporting-objects
@@ -2585,6 +2747,10 @@ Zur Sicherstellung einer fehlerfreien, vollständig datengetriebenen Ergebnisdar
 # ==============================================================================
 # Build centralized APA-7 reporting dictionary `RPT` for Chapters 4 & 5
 # ==============================================================================
+# Why pre-computing `RPT` is cleaner than complex inline R expressions:
+# Keeping conditional branching (`case_when`, `ifelse`) inside a tested R chunk
+# keeps the Markdown prose readable, prevents inline syntax errors, and ensures
+# automatic adaptation regardless of whether real data are significant or null.
 mod2_tidy <- broom::tidy(mod2, conf.int = TRUE)
 mod2_grp  <- mod2_tidy |> dplyr::filter(grepl("^group", term))
 mod1_gl   <- broom::glance(mod1)
@@ -2604,8 +2770,10 @@ iqr_exp     <- stats::IQR(dv_exp_clean)
 is_sig_two  <- welch_two$p.value < SETTINGS$stats$alpha
 is_sig_one  <- welch_one$p.value < SETTINGS$stats$alpha
 is_pos_diff <- diff_mean > 0
+is_equiv    <- tost_p < SETTINGS$stats$alpha
 d_val       <- es_cohen_d$Cohens_d
 d_adj       <- classify_cohens_d(d_val, "adjective")
+d_noun      <- classify_cohens_d(d_val, "noun")
 
 n_psych_yes   <- sum(df_clean$psych_student == "Ja", na.rm = TRUE)
 pct_psych_yes <- 100 * mean(df_clean$psych_student == "Ja", na.rm = TRUE)
@@ -2618,6 +2786,7 @@ top_cor_rho   <- rho_dv_others[max_cor_idx]
 top_cor_p     <- p_dv_others[max_cor_idx]
 
 RPT <- list(
+  # Sample & exclusion counts
   n_raw          = n_initial,
   n_clean        = nrow(df_clean),
   pct_retained   = fmt_num(100 * nrow(df_clean) / n_initial, 1),
@@ -2631,6 +2800,7 @@ RPT <- list(
   n_ctrl         = n_ctrl_clean,
   n_exp          = n_exp_clean,
 
+  # Sociodemographics & randomization check
   age_m          = fmt_num(mean(df_clean$age, na.rm = TRUE), 1),
   age_sd         = fmt_num(stats::sd(df_clean$age, na.rm = TRUE), 1),
   age_min        = round(min(df_clean$age, na.rm = TRUE)),
@@ -2640,11 +2810,12 @@ RPT <- list(
   n_psych_yes    = n_psych_yes,
   pct_psych_yes  = fmt_num(pct_psych_yes, 1),
   balance_text   = if (all_balanced) {
-    "ergab für keines der untersuchten Hintergrundmerkmale einen signifikanten Gruppenunterschied (alle $p \\ge .05$), was eine erfolgreiche Zufallszuweisung belegt"
+    "zeigte bei keinem der erhobenen Hintergrundmerkmale einen signifikanten Unterschied zwischen den Gruppen (alle $p \\ge .05$), womit die Zufallszuweisung als gelungen gelten kann"
   } else {
-    "zeigte vereinzelte Zufallsabweichungen ($p < .05$), für die anschliessend in Modell 2 explizit kontrolliert wird"
+    "zeigte vereinzelte Zufallsabweichungen ($p < .05$), für die wir anschliessend in der multiplen Regression (Modell 2) gezielt kontrollieren"
   },
 
+  # Power & Pre-Post sensitivity
   apriori_n_med_two = power_apriori_table$`Gesamt-N (zweiseitig)`[2],
   apriori_n_med_one = power_apriori_table$`Gesamt-N (einseitig)`[2],
   apriori_n_sml_two = power_apriori_table$`Gesamt-N (zweiseitig)`[1],
@@ -2656,25 +2827,28 @@ RPT <- list(
   n_pre             = nrow(df_pre),
   d_pre             = fmt_num(sens_raw_metrics$cohens_d[1], 2),
   p_pre_two         = fmt_p(sens_raw_metrics$p_welch_two[1]),
+  n_nopsych         = nrow(df_no_psych),
   d_nopsych         = fmt_num(sens_raw_metrics$cohens_d[3], 2),
   p_nopsych_two     = fmt_p(sens_raw_metrics$p_welch_two[3]),
   sens_consistency  = if ((sens_raw_metrics$p_welch_two[1] < SETTINGS$stats$alpha) == is_sig_two) {
-    "Sowohl vor als auch nach der strengen Qualitätsbereinigung bleibt die statistische Signifikanzentscheidung unverändert, was eine hohe Robustheit des Befunds gegenüber den Ausschlusskriterien belegt."
+    "Die statistische Aussage ändert sich durch den Ausschluss der Speeder- und Alters-Ausreisser somit nicht – das Hauptergebnis erweist sich als robust gegenüber den gewählten Bereinigungsregeln."
   } else {
-    "Zwischen dem unbereinigten Vor-Filter-Stand und dem bereinigten Hauptdatensatz zeigt sich eine Verschiebung an der Signifikanzgrenze, was die Relevanz der Qualitätsfilter unterstreicht."
+    "Zwischen dem unbereinigten Vor-Filter-Datensatz und der bereinigten Stichprobe zeigt sich eine Verschiebung an der Signifikanzschwelle, was verdeutlicht, wie stark unaufmerksame Durchklicker echte Effekte überlagern können."
   },
 
+  # Assumption diagnostics
   shapiro_p_ctrl = fmt_p(diag_group_stats$shapiro_p[1]),
   shapiro_p_exp  = fmt_p(diag_group_stats$shapiro_p[2]),
   levene_apa     = sprintf("$F$(%d, %d) = %.2f, $p$ %s", levene_df1, levene_df2, levene_f, fmt_p(levene_p)),
   levene_text    = if (levene_p >= SETTINGS$stats$alpha) {
-    "bestätigte die Varianzhomogenität zwischen beiden Bedingungen"
+    "sprach für vergleichbare Streuungen in beiden Bedingungen"
   } else {
-    "wies auf heterogene Gruppenvarianzen hin, weshalb der Welch-$t$-Test als primäres Verfahren besonders angezeigt ist"
+    "wies auf ungleiche Gruppenvarianzen hin, was den Einsatz des robusten Welch-$t$-Tests zusätzlich stützt"
   },
   floor_all_pct  = fmt_num(100 * mean(df_clean$purchase_prob == 0), 1),
   ceil_all_pct   = fmt_num(100 * mean(df_clean$purchase_prob == 100), 1),
 
+  # Main group comparison, Bootstrap & TOST
   m_ctrl         = fmt_num(m_ctrl_val, 2),
   sd_ctrl        = fmt_num(sd_ctrl_val, 2),
   mdn_ctrl       = fmt_num(mdn_ctrl, 1),
@@ -2685,6 +2859,10 @@ RPT <- list(
   iqr_exp        = fmt_num(iqr_exp, 1),
   diff_m         = fmt_num(diff_mean, 2),
   diff_ci        = fmt_ci(ci_diff_low, ci_diff_high),
+  boot_ci        = fmt_ci(boot_ci[1], boot_ci[2]),
+  boot_iter      = SETTINGS$stats$bootstrap_iter,
+  sesoi_pts      = fmt_num(sesoi, 0),
+  tost_p         = fmt_p(tost_p),
   welch_df       = fmt_num(welch_two$parameter, 2),
   welch_t        = fmt_num(welch_two$statistic, 2),
   welch_p_two    = fmt_p(welch_two$p.value),
@@ -2701,26 +2879,38 @@ RPT <- list(
   hedges_g_ci    = fmt_ci(es_hedges_g$CI_low, es_hedges_g$CI_high),
   r_rb           = fmt_num(es_r_rb$r_rank_biserial, 2),
   r_rb_ci        = fmt_ci(es_r_rb$CI_low, es_r_rb$CI_high),
+  d_noun         = d_noun,
 
   main_decision_txt = dplyr::case_when(
     is_sig_two && is_pos_diff ~ sprintf(
-      "lag die angegebene Kaufwahrscheinlichkeit in der Experimentalgruppe mit Reim statistisch signifikant über jener der Kontrollgruppe ohne Reim, was nach Cohen einem %s positiven Effekt entspricht. Die Nullhypothese $H_0$ wird daher sowohl bei gerichteter als auch bei konservativer zweiseitiger Testung verworfen und die Alternativhypothese $H_1$ gestützt",
-      d_adj
+      "lag die angegebene Kaufwahrscheinlichkeit in der Experimentalgruppe mit Reim statistisch signifikant höher als in der Kontrollgruppe ohne Reim (ein %s nach Cohen). Wir verwerfen daher die Nullhypothese $H_0$ sowohl bei gerichteter als auch bei konservativer zweiseitiger Prüfung und nehmen die Alternativhypothese $H_1$ an",
+      d_noun
     ),
     !is_sig_two && is_sig_one && is_pos_diff ~ sprintf(
-      "zeigte sich eine positive Differenz zugunsten der Experimentalgruppe (%s Effekt), die bei gerichteter einseitiger Testung das Signifikanzniveau erreicht, bei konservativer zweiseitiger Testung jedoch knapp nicht signifikant ausfällt",
-      d_adj
+      "zeigte sich ein Unterschied in die erwartete positive Richtung (%s), der bei gerichteter einseitiger Testung das Signifikanzniveau erreicht, bei strenger zweiseitiger Prüfung jedoch knapp nicht signifikant wird",
+      d_noun
     ),
     is_sig_two && !is_pos_diff ~ sprintf(
-      "fiel die angegebene Kaufwahrscheinlichkeit in der Experimentalgruppe entgegen der erwarteten Wirkrichtung niedriger aus als in der Kontrollgruppe (%s Effekt), sodass die gerichtete Alternativhypothese $H_1$ verworfen werden muss",
-      d_adj
+      "lag die angegebene Kaufwahrscheinlichkeit in der Reim-Gruppe entgegen unserer Annahme unter jener der Kontrollgruppe (%s), weshalb die gerichtete Alternativhypothese $H_1$ verworfen wird",
+      d_noun
+    ),
+    !is_sig_two && is_equiv ~ sprintf(
+      "zeigte sich kein signifikanter Gruppenunterschied (%s), und der Äquivalenztest bestätigte, dass allfällige Unterschiede praktisch vernachlässigbar innerhalb von $\\pm %s$ Prozentpunkten liegen ($H_0$ beibehalten)",
+      d_noun, fmt_num(sesoi, 0)
     ),
     TRUE ~ sprintf(
-      "unterschied sich die angegebene Kaufwahrscheinlichkeit zwischen Experimental- und Kontrollgruppe statistisch nicht signifikant (%s Effekt), sodass die Nullhypothese $H_0$ beibehalten wird",
-      d_adj
+      "unterschied sich die Kaufwahrscheinlichkeit zwischen beiden Bedingungen statistisch nicht signifikant (%s), sodass die Nullhypothese $H_0$ beibehalten wird",
+      d_noun
     )
   ),
 
+  hyp_badge = dplyr::case_when(
+    is_sig_two && is_pos_diff  ~ "$H_1$ bestätigt (sowohl einseitig als auch zweiseitig signifikant)",
+    is_sig_one && is_pos_diff  ~ "$H_1$ nur bei gerichteter einseitiger Testung gestützt",
+    TRUE                       ~ "$H_0$ beibehalten (kein statistisch gesicherter Vorteil des Reims)"
+  ),
+
+  # Regression & diagnostics
   mod1_r2        = fmt_num(mod1_gl$r.squared, 3),
   mod1_f         = sprintf("$F$(%d, %d) = %.2f, $p$ %s", as.integer(mod1_gl$df), as.integer(mod1_gl$df.residual), mod1_gl$statistic, fmt_p(mod1_gl$p.value)),
   mod2_b_grp     = fmt_num(mod2_grp$estimate[1], 2),
@@ -2731,20 +2921,22 @@ RPT <- list(
   mod2_adj_r2    = fmt_num(mod2_gl$adj.r.squared, 3),
   mod2_f         = sprintf("$F$(%d, %d) = %.2f, $p$ %s", as.integer(mod2_gl$df), as.integer(mod2_gl$df.residual), mod2_gl$statistic, fmt_p(mod2_gl$p.value)),
   mod2_vif_max   = fmt_num(max_vif, 2),
+  mod2_cooks_max = fmt_num(max_cooks_d, 3),
   mod2_stability = if ((mod2_grp$p.value[1] < SETTINGS$stats$alpha) == is_sig_two) {
-    "Auch unter gleichzeitiger statistischer Kontrolle von Alter, Ausbildungsgrad, Einkommen und Psychologiestudium blieb der Gruppeneffekt in Richtung und Signifikanz stabil"
+    "Auch wenn wir Alter, Ausbildungsgrad, Einkommen und Psychologiestudium gleichzeitig im Modell berücksichtigen, bleibt der Effekt der Versuchsgruppe in Richtung und Signifikanz stabil"
   } else {
-    "Unter Hinzunahme der soziodemografischen Kontrollvariablen veränderte sich die statistische Signifikanz des Gruppeneffekts leicht"
+    "Unter Kontrolle von Alter, Ausbildung, Einkommen und Psychologiestudium veränderte sich die Signifikanzbeurteilung des Gruppeneffekts leicht"
   },
   mod3_b_inter   = fmt_num(b_inter_val, 2),
   mod3_p_inter   = fmt_p(p_inter_val),
   mod3_r2        = fmt_num(mod3_gl$r.squared, 3),
   mod3_inter_txt = if (!is.na(p_inter_val) && p_inter_val < SETTINGS$stats$alpha) {
-    "weist auf eine statistisch signifikante Moderation durch das Psychologiestudium hin: Psychologiestudierende reagierten systematisch anders auf den Reim-Nudge als übrige Befragte"
+    "fiel statistisch signifikant aus – Psychologiestudierende sprachen also nachweislich anders auf den Reim-Nudge an als Personen ohne Psychologiestudium"
   } else {
-    "fiel statistisch nicht signifikant aus, sodass keine belastbare Evidenz für eine unterschiedliche Ansprechbarkeit von Psychologiestudierenden und Nicht-Psychologiestudierenden vorliegt"
+    "war statistisch nicht signifikant. Damit lässt sich eine systematisch andere Reaktion von Psychologiestudierenden in unserer Stichprobe nicht statistisch absichern, auch wenn deskriptive Unterschiede aufgrund der begrenzten Subgruppengrösse vorsichtig eingeordnet werden sollten"
   },
 
+  # Exploratory findings
   top_cor_name   = top_cor_name,
   top_cor_rho    = fmt_num(top_cor_rho, 2),
   top_cor_p      = fmt_p(top_cor_p),
@@ -2753,19 +2945,20 @@ RPT <- list(
   binom_focal_p  = fmt_p(binom_focal_res$p.value),
   focal_grp_p    = fmt_p(fisher_focal_grp_p),
 
+  # Discussion lead sentence
   disc_summary   = if (is_sig_two && is_pos_diff) {
     sprintf(
-      "Die empirische Evaluation für das Fitnessstudio Chili Health liefert belastbare Hinweise darauf, dass bereits eine minimale sprachliche Umstellung in Form eines Endreims («Rhyme-as-Reason»-Nudge) die angegebene Kaufbereitschaft für ein proteinreiches Produkt am Snackautomaten im Mittel um %s Prozentpunkte erhöht (Cohen's $d = %s$).",
+      "Unsere Untersuchung für Chili Health spricht dafür, dass bereits ein unaufdringlicher Endreim auf dem Schild neben dem Snackautomaten («Rhyme-as-Reason»-Nudge) die angegebene Kaufwahrscheinlichkeit für ein eiweisshaltiges Produkt im Schnitt um %s Prozentpunkte steigert (Cohen's $d = %s$).",
       fmt_num(diff_mean, 2), fmt_num(d_val, 2)
     )
   } else if (is_sig_one && is_pos_diff) {
     sprintf(
-      "Die empirische Evaluation für Chili Health zeigt eine positive Tendenz zugunsten des gereimten Hinweisschilds (+%s Prozentpunkte, Cohen's $d = %s$), die jedoch nur bei gerichteter Testung statistische Signifikanz erreicht und daher zurückhaltend interpretiert werden sollte.",
+      "Unsere Untersuchung für Chili Health zeigt eine positive Tendenz zugunsten des gereimten Hinweisschilds (+%s Prozentpunkte, Cohen's $d = %s$), die allerdings nur bei einseitiger Testung die Signifikanzschwelle erreicht und daher zurückhaltend bewertet werden sollte.",
       fmt_num(diff_mean, 2), fmt_num(d_val, 2)
     )
   } else {
     sprintf(
-      "In der vorliegenden Online-Evaluation für Chili Health konnte kein statistisch signifikanter Vorteil des gereimten Hinweisschilds gegenüber der inhaltsgleichen Kontrollbotschaft nachgewiesen werden (Differenz %s Prozentpunkte, Cohen's $d = %s$).",
+      "In unserem Online-Experiment für Chili Health führte das gereimte Hinweisschild zu keiner statistisch gesicherten Steigerung der angegebenen Kaufwahrscheinlichkeit gegenüber der ungereimten Kontrollvariante (Differenz %s Prozentpunkte, Cohen's $d = %s$).",
       fmt_num(diff_mean, 2), fmt_num(d_val, 2)
     )
   }
@@ -2775,7 +2968,7 @@ log_step(
   "3.10 Dynamische APA-7-Berichtsobjekte (RPT)",
   c(
     sprintf("Alle %d dynamischen Kennwerte und Textbausteine erfolgreich für Kapitel 4 & 5 initialisiert.", length(RPT)),
-    sprintf("Hauptergebnis-Status: %s", ifelse(is_sig_two && is_pos_diff, "Signifikant positiver Nudge-Effekt (H1 gestützt)", "Kein zweiseitig signifikanter Vorteil"))
+    sprintf("Hypothesenentscheid: %s", RPT$hyp_badge)
   )
 )
 ```
@@ -2784,28 +2977,44 @@ log_step(
 
 ## Stichprobe, Datenbereinigung und Randomisierungscheck
 
-Insgesamt wurden $N_{\text{roh}} = `r RPT$n_raw`$ Datensätze im Unipark-Rohdatensatz registriert. Im Rahmen der mehrstufigen Qualitätsbereinigung (vgl. Tabelle 1 und Abbildung 1) wurden `r RPT$n_excl_incomp` unvollständige Fragebogenabbrüche, `r RPT$n_excl_miss` Fälle mit fehlenden Angaben in der Gruppen- oder Zielvariable, `r RPT$n_excl_range` Beobachtungen ausserhalb des gültigen Skalenbereichs von 0 bis 100 %, `r RPT$n_excl_age` Personen ausserhalb des festgelegten Altersbereichs, `r RPT$n_excl_speed` zu schnelle Durchläufe (Speeder) sowie `r RPT$n_excl_slow` extreme Langzeit-Ausreisser ausgeschlossen (optionaler Ausschluss Psychologiestudierende: $n = `r RPT$n_excl_psych`$). Für die Hauptanalyse verblieb damit eine bereinigte Nettostichprobe von $N = `r RPT$n_clean`$ Teilnehmenden (`r RPT$pct_retained` % der Bruttostichprobe), wovon $n = `r RPT$n_ctrl`$ Personen auf die Kontrollgruppe (ohne Reim) und $n = `r RPT$n_exp`$ Personen auf die Experimentalgruppe (mit Reim) entfielen. Das Durchschnittsalter der bereinigten Stichprobe betrug $M = `r RPT$age_m`$ Jahre ($SD = `r RPT$age_sd`$, Spannweite `r RPT$age_min`–`r RPT$age_max` Jahre) bei einer mittleren Bearbeitungsdauer von $Mdn = `r RPT$dur_mdn`$ Sekunden ($IQR = `r RPT$dur_iqr`$; Tabelle 4). Der Anteil an Psychologiestudierenden lag bei `r RPT$pct_psych_yes` % ($n = `r RPT$n_psych_yes`$; Tabelle 5). Der durchgeführte Randomisierungscheck (Tabelle 6) `r RPT$balance_text`.
+Im Rohdatensatz aus Unipark wurden insgesamt $N_{\text{roh}} = `r RPT$n_raw`$ Aufrufe erfasst. Entlang unserer siebenstufigen Bereinigungskaskade (Tabelle 1 und Abbildung 1) schlossen wir `r RPT$n_excl_incomp` unvollständige Abbrüche, `r RPT$n_excl_miss` Fälle ohne gültige Gruppen- oder Schieberegler-Angabe, `r RPT$n_excl_range` Werte ausserhalb von 0 bis 100 %, `r RPT$n_excl_age` minderjährige bzw. altersmässig unplausible Fälle, `r RPT$n_excl_speed` zu schnelle Durchläufe (Speeder) sowie `r RPT$n_excl_slow` extreme Langzeit-Ausreisser aus (optionaler Ausschluss Psychologiestudierende: $n = `r RPT$n_excl_psych`$).
+
+Für die Hauptauswertung verblieb damit eine bereinigte Stichprobe von $N = `r RPT$n_clean`$ Personen (`r RPT$pct_retained` % der Ausgangsstichprobe), wovon $n = `r RPT$n_ctrl`$ der Kontrollgruppe (ohne Reim) und $n = `r RPT$n_exp`$ der Experimentalgruppe (mit Reim) angehörten. Die Teilnehmenden waren im Durchschnitt $M = `r RPT$age_m`$ Jahre alt ($SD = `r RPT$age_sd`$, Spannweite `r RPT$age_min`–`r RPT$age_max` Jahre) und benötigten im Median $Mdn = `r RPT$dur_mdn`$ Sekunden ($IQR = `r RPT$dur_iqr`$) für den Fragebogen (Tabelle 4). Rund `r RPT$pct_psych_yes` % ($n = `r RPT$n_psych_yes`$) studierten Psychologie (Tabelle 5). Der Randomisierungscheck (Tabelle 6) `r RPT$balance_text`.
 
 ## Statistische Power und Prä-Post-Sensitivitätsbefunde
 
-Gemäss A-priori-Power-Analyse (Tabelle 2) wären zum Nachweis eines mittleren Effekts ($d = 0.50$) bei $\alpha = .05$ und einer angestrebten Teststärke von $1 - \beta = .80$ insgesamt $N = `r RPT$apriori_n_med_two`$ Personen bei zweiseitiger bzw. $N = `r RPT$apriori_n_med_one`$ Personen bei gerichteter einseitiger Testung erforderlich (für kleine Effekte von $d = 0.20$ wären zweiseitig $N = `r RPT$apriori_n_sml_two`$ nötig). Mit der realisierten bereinigten Stichprobengrösse von $N = `r RPT$n_clean`$ lag die kleinste bei 80 % Power zuverlässig nachweisbare Effektgrösse (MDES; Abbildung 2) bei $d = `r RPT$mdes_two`$ (zweiseitig) bzw. $d = `r RPT$mdes_one`$ (einseitig); für einen mittleren Effekt von $d = 0.50$ wurde eine statistische Power von `r RPT$pwr_med_two_pct` % erreicht, während die Post-hoc-Teststärke für den empirisch beobachteten Effekt zweiseitig `r RPT$pwr_obs_two_pct` % (einseitig `r RPT$pwr_obs_one_pct` %) betrug. Im Prä-Post-Sensitivitätsvergleich (Tabelle 3) zeigte sich vor den Alters- und Speeder-Ausschlüssen ($N = `r RPT$n_pre`$) eine Effektstärke von $d = `r RPT$d_pre`$ ($p$ `r RPT$p_pre_two`), im bereinigten Hauptdatensatz ($N = `r RPT$n_clean`$) ein Wert von $d = `r RPT$cohens_d`$ ($p$ `r RPT$welch_p_two`) und unter zusätzlichem Ausschluss aller Psychologiestudierenden ein Effekt von $d = `r RPT$d_nopsych`$ ($p$ `r RPT$p_nopsych_two`). `r RPT$sens_consistency`
+Um einen mittelgrossen Nudge-Effekt von $d = 0.50$ mit einer Power von $1 - \beta = .80$ bei $\alpha = .05$ abzusichern, wären laut A-priori-Berechnung (Tabelle 2) insgesamt $N = `r RPT$apriori_n_med_two`$ Personen bei zweiseitiger bzw. $N = `r RPT$apriori_n_med_one`$ Personen bei gerichteter einseitiger Prüfung nötig gewesen (für kleine Effekte von $d = 0.20$ zweiseitig $N = `r RPT$apriori_n_sml_two`$). Mit unseren bereinigten $N = `r RPT$n_clean`$ Teilnehmenden erreichte die Studie eine Sensitivität (MDES; Abbildung 2) von $d = `r RPT$mdes_two`$ (zweiseitig) bzw. $d = `r RPT$mdes_one`$ (einseitig). Für einen mittleren Effekt ($d = 0.50$) lag die Teststärke bei `r RPT$pwr_med_two_pct` %, für den tatsächlich beobachteten Effekt bei `r RPT$pwr_obs_two_pct` % (zweiseitig) bzw. `r RPT$pwr_obs_one_pct` % (einseitig).
+
+Der Sensitivitätsvergleich über die verschiedenen Bereinigungsstufen hinweg (Tabelle 3) unterstreicht die Stabilität der Daten: Vor dem Alters- und Speeder-Filter ($N = `r RPT$n_pre`$) lag der Effekt bei $d = `r RPT$d_pre`$ ($p$ `r RPT$p_pre_two`), im bereinigten Hauptdatensatz ($N = `r RPT$n_clean`$) bei $d = `r RPT$cohens_d`$ ($p$ `r RPT$welch_p_two`) und bei zusätzlichem Ausschluss aller Psychologiestudierenden ($N = `r RPT$n_nopsych`$) bei $d = `r RPT$d_nopsych`$ ($p$ `r RPT$p_nopsych_two`). `r RPT$sens_consistency`
 
 ## Voraussetzungsprüfung und Hauptanalyse (Gruppenvergleich)
 
-Die Verteilungsprüfung der abhängigen Variable (Tabelle 7 und Abbildung 3) ergab im Shapiro-Wilk-Test für die Kontrollgruppe $p$ `r RPT$shapiro_p_ctrl` und für die Experimentalgruppe $p$ `r RPT$shapiro_p_exp`; exakte Bodeneffekte bei 0 % traten bei `r RPT$floor_all_pct` % und Deckeneffekte bei 100 % bei `r RPT$ceil_all_pct` % aller Befragten auf. Der Median-zentrierte Levene-Test (`r RPT$levene_apa`) `r RPT$levene_text`. Im primären Gruppenvergleich (Tabelle 8 sowie Abbildungen 4 und 5) wies die Kontrollgruppe (ohne Reim) eine mittlere Kaufwahrscheinlichkeit von $M = `r RPT$m_ctrl`$ % ($SD = `r RPT$sd_ctrl`$, $Mdn = `r RPT$mdn_ctrl`$ %, $IQR = `r RPT$iqr_ctrl`$) auf, während die Experimentalgruppe (mit Reim) einen Mittelwert von $M = `r RPT$m_exp`$ % ($SD = `r RPT$sd_exp`$, $Mdn = `r RPT$mdn_exp`$ %, $IQR = `r RPT$iqr_exp`$) erreichte (Mittelwertdifferenz $\Delta M = `r RPT$diff_m`$ Prozentpunkte, 95-%-KI `r RPT$diff_ci`). Im unabhängigen Welch-$t$-Test, $t(`r RPT$welch_df`) = `r RPT$welch_t`$, zweiseitig $p$ `r RPT$welch_p_two`, gerichtet einseitig $p$ `r RPT$welch_p_one`, Cohen's $d = `r RPT$cohens_d`$, 95-%-KI `r RPT$cohens_d_ci` (Hedges' $g = `r RPT$hedges_g`$, 95-%-KI `r RPT$hedges_g_ci`), `r RPT$main_decision_txt`. Sowohl der klassische Student-$t$-Test, $t(`r RPT$student_df`) = `r RPT$student_t`$, $p$ `r RPT$student_p_two`, als auch der verteilungsfreie Mann-Whitney-$U$-Test, $W = `r RPT$wilcox_w`$, zweiseitig $p$ `r RPT$wilcox_p_two`, einseitig $p$ `r RPT$wilcox_p_one`, $r_{\text{rb}} = `r RPT$r_rb`$, 95-%-KI `r RPT$r_rb_ci`, bestätigten diesen Befund übereinstimmend.
+In der Voraussetzungsprüfung (Tabelle 7 und Abbildung 3) ergab der Shapiro-Wilk-Test für die Kontrollgruppe $p$ `r RPT$shapiro_p_ctrl` und für die Experimentalgruppe $p$ `r RPT$shapiro_p_exp`. Exakte Bodeneffekte am linken Rand (`0 %`) zeigten sich bei `r RPT$floor_all_pct` % und Deckeneffekte am rechten Rand (`100 %`) bei `r RPT$ceil_all_pct` % der Befragten. Der Median-zentrierte Levene-Test (`r RPT$levene_apa`) `r RPT$levene_text`.
+
+Im zentralen Gruppenvergleich (Tabelle 8 sowie Abbildungen 4 und 5) erreichte die Kontrollgruppe ohne Reim eine durchschnittliche Kaufwahrscheinlichkeit von $M = `r RPT$m_ctrl`$ % ($SD = `r RPT$sd_ctrl`$, $Mdn = `r RPT$mdn_ctrl`$ %, $IQR = `r RPT$iqr_ctrl`$), während die Experimentalgruppe mit Reim bei $M = `r RPT$m_exp`$ % ($SD = `r RPT$sd_exp`$, $Mdn = `r RPT$mdn_exp`$ %, $IQR = `r RPT$iqr_exp`$) lag. Im unabhängigen Welch-$t$-Test, $t(`r RPT$welch_df`) = `r RPT$welch_t`$, zweiseitig $p$ `r RPT$welch_p_two`, einseitig $p$ `r RPT$welch_p_one`, `r RPT$main_decision_txt`.
+
+Auch sämtliche ergänzenden Prüfverfahren stützten dieses Bild konsistent: Der klassische Student-$t$-Test ($t(`r RPT$student_df`) = `r RPT$student_t`$, $p$ `r RPT$student_p_two`), der verteilungsfreie Mann-Whitney-$U$-Test ($W = `r RPT$wilcox_w`$, zweiseitig $p$ `r RPT$wilcox_p_two`, einseitig $p$ `r RPT$wilcox_p_one$) sowie das verteilungsfreie Perzentil-Bootstrap-Intervall (`r RPT$boot_iter` Ziehungen: 95-%-KI `r RPT$boot_ci`) kamen zum gleichen Schluss (TOST-Äquivalenzprüfung gegen $\pm `r RPT$sesoi_pts`$ Prozentpunkte: $p$ `r RPT$tost_p`). Zusammengefasst lauten die zentralen Kennwerte des Haupttests:
+
+- **Mittelwertdifferenz ($\Delta M$):** $`r RPT$diff_m`$ Prozentpunkte (parametrisches 95-%-KI `r RPT$diff_ci`; Bootstrap-95-%-KI `r RPT$boot_ci`)
+- **Standardisierte Effektstärken:** Cohen's $d = `r RPT$cohens_d`$ (95-%-KI `r RPT$cohens_d_ci`), Hedges' $g = `r RPT$hedges_g`$ (95-%-KI `r RPT$hedges_g_ci`), rang-biseriale Korrelation $r_{\text{rb}} = `r RPT$r_rb`$ (95-%-KI `r RPT$r_rb_ci`)
+- **Hypothesenentscheid:** `r RPT$hyp_badge`
 
 ## Regressions- und Moderationsanalysen
 
-Die einfache lineare Regression (Modell 1; `r RPT$mod1_f`, $R^2 = `r RPT$mod1_r2`$; Tabellen 9 und 10) reproduzierte erwartungsgemäss exakt die Mittelwertdifferenz von $b = `r RPT$diff_m`$ Prozentpunkten zugunsten der Reim-Bedingung. `r RPT$mod2_stability`: In der multiplen Regression (Modell 2; `r RPT$mod2_f`, $R^2 = `r RPT$mod2_r2`$, korrigiertes $R^2 = `r RPT$mod2_adj_r2`$) betrug das adjustierte Regressionsgewicht der Versuchsgruppe $b = `r RPT$mod2_b_grp`$ ($SE = `r RPT$mod2_se_grp`$, 95-%-KI `r RPT$mod2_ci_grp`, $p$ `r RPT$mod2_p_grp`), wobei keinerlei Multikollinearitätsprobleme auftraten (maximaler $\text{VIF} = `r RPT$mod2_vif_max`$). Im Moderationsmodell (Modell 3; $R^2 = `r RPT$mod3_r2`$; vgl. auch Tabelle 11 und Abbildung 6) betrug der Interaktionsterm zwischen Versuchsgruppe und Psychologiestudium $b = `r RPT$mod3_b_inter`$ Prozentpunkte ($p$ `r RPT$mod3_p_inter`) und `r RPT$mod3_inter_txt`.
+Die einfache lineare Regression (Modell 1; `r RPT$mod1_f`, $R^2 = `r RPT$mod1_r2`$; Tabellen 9 und 10) spiegelte erwartungsgemäss genau die Mittelwertdifferenz von $b = `r RPT$diff_m`$ Prozentpunkten wider. `r RPT$mod2_stability`: Im multiplen Modell 2 (`r RPT$mod2_f`, $R^2 = `r RPT$mod2_r2`$, korrigiertes $R^2 = `r RPT$mod2_adj_r2`$) lag der adjustierte Effekt des Reim-Schilds bei $b = `r RPT$mod2_b_grp`$ Prozentpunkten ($SE = `r RPT$mod2_se_grp`$, 95-%-KI `r RPT$mod2_ci_grp`, $p$ `r RPT$mod2_p_grp`). Weder Multikollinearität (maximaler $\text{VIF} = `r RPT$mod2_vif_max`$) noch einzelne einflussreiche Ausreisser (maximale Cook's Distanz $D = `r RPT$mod2_cooks_max` < 1.0$) beeinträchtigten die Schätzung.
+
+Im Moderationsmodell (Modell 3; $R^2 = `r RPT$mod3_r2`$; Tabelle 11 und Abbildung 6) prüften wir, ob Psychologiestudierende schwächer auf den Reim reagieren. Der Interaktionsterm `Gruppe × Psychologiestudium` betrug $b = `r RPT$mod3_b_inter`$ Prozentpunkte ($p$ `r RPT$mod3_p_inter`) und `r RPT$mod3_inter_txt`.
 
 ## Explorative Befunde zu Korrelationen und Antwortmustern
 
-In der paarweisen Spearman-Rangkorrelationsanalyse (Tabelle 12 und Abbildung 7) zeigte sich über alle geprüften Hintergrundvariablen hinweg der betragsmässig stärkste Zusammenhang der Kaufwahrscheinlichkeit mit der Variable *`r RPT$top_cor_name`* ($\rho = `r RPT$top_cor_rho`$, $p$ `r RPT$top_cor_p`), sodass soziodemografische Merkmale und Bearbeitungszeit insgesamt nur geringe Varianzanteile der Kaufintention erklärten. Die Antwortmusteranalyse auf dem 0–100-%-Schieberegler (Tabelle 13 und Abbildung 8) belegte hingegen ein ausgeprägtes kognitives Rundungsverhalten: Exakt `r RPT$pct_focal_obs` % aller Antworten entfielen auf die fünf Viertel-Ankerpunkte (`0, 25, 50, 75, 100 %`), was den unter Gleichverteilung erwarteten Anteil von `r RPT$pct_focal_theo` % im exakten Binomialtest signifikant überstieg ($p$ `r RPT$binom_focal_p`). Zwischen Kontroll- und Experimentalgruppe unterschied sich die Häufigkeit dieser Ankerpunkt-Nutzung jedoch nicht signifikant ($p$ `r RPT$focal_grp_p`), sodass das Rundungsverhalten den experimentellen Gruppenvergleich nicht systematisch verzerrte.
+Über alle untersuchten Hintergrundmerkmale hinweg fielen die bivariaten Zusammenhänge mit der Kaufwahrscheinlichkeit gering aus (Tabelle 12 und Abbildung 7; betragsmässig höchster Spearman-Koeffizient mit *`r RPT$top_cor_name`*: $\rho = `r RPT$top_cor_rho`$, $p$ `r RPT$top_cor_p`). Alter, formale Bildung, Einkommen und Bearbeitungszeit spielten für die spontane Kaufintention am Automaten folglich kaum eine Rolle.
+
+Deutlich zeigte sich hingegen ein fragebogenmethodisches Muster am Schieberegler (Tabelle 13 und Abbildung 8): Exakt `r RPT$pct_focal_obs` % aller Befragten wählten einen der fünf Viertel-Ankerwerte (`0, 25, 50, 75, 100 %`) – weit mehr als die unter Gleichverteilung erwarteten `r RPT$pct_focal_theo` % (Binomialtest: $p$ `r RPT$binom_focal_p`). Da beide Versuchsgruppen diese runden Ankerpunkte jedoch ähnlich häufig nutzten (Fisher-Test: $p$ `r RPT$focal_grp_p`), entstand daraus keine systematische Verzerrung für unseren Gruppenvergleich.
 
 # Diskussion
 
-`r RPT$disc_summary` Inhaltlich stützt das Ergebnis die verhaltenswissenschaftliche Annahme, dass eine sprachlich flüssige, gereimte Botschaft in unmittelbarer Nähe des Entscheidungsorts ohne Mehraufwand oder Einschränkung der Wahlfreiheit Aufmerksamkeit bindet und die subjektive Stimmigkeit sowie Attraktivität einer proteinreichen Stärkung nach dem Training begünstigen kann. Besonders hervorzuheben ist, dass Richtung und Grössenordnung des Befunds sowohl über parametrische und nicht-parametrische Prüfverfahren als auch über die Bereinigungsstufen und unter statistischer Kontrolle soziodemografischer Drittvariablen hinweg konsistent blieben.
+`r RPT$disc_summary` Psychologisch passt dieses Muster gut zur Idee der Verarbeitungsflüssigkeit (*Processing Fluency*): In einer Situation unmittelbar nach dem Training, in der man gedanklich schon auf dem Heimweg ist und Entscheidungen eher beiläufig trifft, liest sich ein gereimter Spruch flüssiger und eingängiger als dieselbe Aussage ohne Reim. Dass der Befund über parametrische Tests, Rangverfahren, Bootstrapping und unter Kontrolle soziodemografischer Merkmale hinweg konsistent bleibt, stärkt das Vertrauen in die interne Validität des Experiments.
 
-Bei der methodischen Einordnung sind jedoch mehrere Limitationen zu berücksichtigen. Erstens handelt es sich um ein **hypothetisches Online-Vignettenexperiment**: Erfasst wurde die selbstberichtete Kaufwahrscheinlichkeit auf einem Schieberegler und nicht eine reale Zahlungs- und Kaufhandlung mit eigenem Geld nach tatsächlicher körperlicher Erschöpfung (*Hypothetical Bias*). Zweitens setzte sich die Stichprobe zu `r RPT$pct_psych_yes` % aus Psychologiestudierenden zusammen; auch wenn die Moderationsanalyse keine signifikante Verzerrung durch diesen Fachhintergrund nachwies, bildet eine hochschulnahe Gelegenheitsstichprobe die heterogene Kundschaft eines Fitnessstudios nur eingeschränkt ab. Drittens lag die kleinste mit 80 % Teststärke zuverlässig aufdeckbare Effektgrösse bei $d = `r RPT$mdes_two`$, weshalb feinere Moderations- oder Subgruppeneffekte grössere Stichprobenumfänge erfordern würden; zudem zeigte die Schieberegler-Diagnostik deutliche Rundungscluster an prominenten Prozentmarken (`r RPT$pct_focal_obs` % auf Viertelankern).
+Gleichzeitig sind für die psychologische Einordnung mehrere methodische Grenzen wichtig. Erstens haben wir in einem **Online-Vignettenexperiment** eine hypothetische Kaufabsicht erfasst und kein reales Kaufverhalten (*Hypothetical Bias*). Aus der Gesundheits- und Konsumpsychologie ist gut bekannt, dass zwischen einer geäusserten Absicht und der tatsächlichen Handlung eine deutliche Lücke klaffen kann (*Intention-Behavior Gap*) – im echten Fitnessstudio entscheiden körperliche Erschöpfung, tatsächlicher Hunger oder Durst, Produktpreise und Gewohnheiten stark mit, was die ökologische Validität einer reinen Bildschirm-Vignette begrenzt. Zweitens machten Psychologiestudierende `r RPT$pct_psych_yes` % unserer Stichprobe aus: Sie durchschauen psychologische Interventionen (*Persuasion Knowledge*) potenziell rascher als typische Studiomitglieder, während unsere Stichprobengrösse mit einer Nachweisgrenze von $d = `r RPT$mdes_two`$ vor allem für mittelgrosse Haupteffekte, nicht aber für subtile Moderationsunterschiede ausgelegt war. Drittens zeigte unsere Schieberegler-Analyse, dass fast ein Drittel der Antworten (`r RPT$pct_focal_obs` %) auf glatte Viertelmarken fiel, weshalb Befragte den Regler kognitiv eher wie eine abgestufte Bewertungsskala nutzten.
 
-Für den Praxispartner **Chili Health** leitet sich daraus eine klare, ressourcenschonende Handlungsempfehlung ab: Da der Austausch eines Hinweisschilds neben dem Snackautomaten praktisch kostenneutral umsetzbar ist und keinerlei Reaktanzrisiko birgt, bietet sich als nächster Schritt ein **zeitlich gestaffeltes Feldexperiment (A/B-Test) direkt im Fitnessstudio** an. Über mehrere vergleichbare Trainingswochen hinweg sollten abwechselnd das ungereimte Kontrollschild und das gereimte Nudge-Schild am realen Automaten angebracht und anhand der tatsächlichen Abverkaufszahlen eiweisshaltiger Produkte (relativiert an der täglichen Check-in-Frequenz im Studio) evaluiert werden, ob sich der im Online-Experiment gemessene Intentionseffekt auch im realen Kaufverhalten niederschlägt.
+Für **Chili Health** ergibt sich daraus ein pragmatischer und vielversprechender nächster Schritt: Weil ein angepasstes Schild neben dem Snackautomaten praktisch keine Kosten verursacht und den Mitgliedern volle Entscheidungsfreiheit lässt, empfiehlt sich ein **mehrwöchiges Feldexperiment (A/B-Test) direkt im Fitnessstudio**. Dabei könnten über vergleichbare Trainingswochen hinweg im Wechsel das ungereimte und das gereimte Schild am realen Automaten angebracht und die tatsächlichen Verkäufe proteinreicher Produkte im Verhältnis zur täglichen Check-in-Zahl ausgewertet werden. Erst dieser Praxistest im Studio zeigt verlässlich, ob der sprachliche Impuls über die blosse Kaufabsicht hinaus auch reales Verhalten am Verkaufsort bewegt.

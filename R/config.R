@@ -132,20 +132,24 @@ SETTINGS <- list(
   design = list(
     col_control      = "#2B5C8F",
     col_experimental = "#D9483B",
+    col_sub_no       = "#0F766E",
+    col_sub_yes      = "#7E22CE",
     col_neutral      = "#5C677D",
     col_accent       = "#E09F3E",
     col_excluded     = "#C85A53",
     col_included     = "#2A9D8F",
-    base_font_size   = 11.5
+    base_font_size   = 11.0
   ),
 
   # ----------------------------------------------------------------------------
   # 7. Statistical inference & reproducibility parameters
   # ----------------------------------------------------------------------------
   stats = list(
-    alpha        = 0.05,
-    target_power = 0.80,
-    seed         = 2026102L
+    alpha          = 0.05,
+    target_power   = 0.80,
+    bootstrap_iter = 2000L,
+    sesoi_points   = 5.0,
+    seed           = 2026102L
   )
 )
 
