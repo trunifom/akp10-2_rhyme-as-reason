@@ -40,7 +40,7 @@ Die Erhebung erfolgt als randomisiertes **Online-Experiment (Between-Subjects)**
 | Bereich | Vergleich | Status |
 | :--- | :--- | :--- |
 | **A** | Rhyme-as-Reason (Gruppe 2, `c_0002 = 2`, `v_100`) vs. Kontrolle (`c_0002 = 1`, `v_99`) | a priori, bestätigend (gerichtete Hypothese) |
-| **B** | Anderer Nudge (Gruppe 6, `c_0002 = 3`, `v_101`) vs. dieselbe Kontrolle | explorativ (Nudge-Typ/Stimulus im Codebuch nicht dokumentiert) |
+| **B** | Anthropomorphismus (Gruppe 6: Chili-Figur mit Gesicht, `c_0002 = 3`, `v_101`) vs. dieselbe Kontrolle | explorativ (Stimulus im Codebuch nicht dokumentiert) |
 | **C** | Gemeinsame Darstellung, paarweise Kontraste (Holm), explorative Sensitivitätsanalyse ohne `0 %`-Antworten | explorativ |
 
 > **Gruppenzuordnung:** Gruppe 6 wird ausschliesslich über **`c_0002 = 3`** identifiziert. Die Variable `c_0006` ist keine Gruppenvariable (im Export bei allen Personen der Filtercode `-66`). Jede Person beantwortet genau **eine** Kaufwahrscheinlichkeitsfrage (`v_99` / `v_100` / `v_101`); die übrigen tragen `-66` und werden nie als `0 %` gewertet. Die Kontrollgruppe ist für beide Nudges dieselbe und wird in der Gesamtstichprobe nur einmal gezählt.
@@ -54,7 +54,7 @@ Die Erhebung erfolgt als randomisiertes **Online-Experiment (Between-Subjects)**
 | :--- | :---: | :--- |
 | **Kontrollgruppe (ohne Reim)** | `1` | *«Tolle Leistung! Mit deinem Training bleibst du fit & stark, hol dir jetzt als letzten Schritt eine Stärkung!»* |
 | **Experimentalgruppe (mit Reim; Gruppe 2)** | `2` | *«Tolle Leistung! Mit deinem Training bleibst du stark & fit, hol dir jetzt eine Stärkung als letzten Schritt»* |
-| **Anderer Nudge (Gruppe 6)** | `3` | *nicht dokumentiert (weder Stimulus noch Nudge-Typ im Codebuch; bitte ergänzen)* |
+| **Anthropomorphismus (Gruppe 6)** | `3` | *Chili-Figur mit Gesicht (Angabe der Projektgruppe; Wortlaut/Bild nicht im Codebuch)* |
 
 Der Wortlaut der Schilder stammt aus der Projektdokumentation, nicht aus dem Codebuch.
 
@@ -89,7 +89,7 @@ akp10-2_rhyme-as-reason/
 │   └── YYYY-MM-DD_HH-MIN_auswertung_chili_health/
 │       ├── YYYY-MM-DD_HH-MIN_auswertung_chili_health.html   # Interaktiver HTML-Bericht
 │       ├── YYYY-MM-DD_HH-MIN_auswertung_chili_health.pdf    # Wissenschaftliches APA-7-PDF
-│       ├── YYYY-MM-DD_HH-MIN_plots/                         # Alle 14 Abbildungen (.png 300 dpi & .pdf)
+│       ├── YYYY-MM-DD_HH-MIN_plots/                         # Alle Abbildungen (.png 300 dpi & .pdf)
 │       │   ├── YYYY-MM-DD_HH-MIN_abb01_consort_ausschlussprotokoll.png
 │       │   ├── YYYY-MM-DD_HH-MIN_abb02_statistische_power_kurven.png
 │       │   ├── YYYY-MM-DD_HH-MIN_abb03_gruppenvergleich_kaufwahrscheinlichkeit.png
@@ -159,7 +159,7 @@ Im ersten Codeblock (**Kapitel 3.1**) lassen sich sämtliche Projektparameter ze
 | `id` | Laufende Teilnehmernummer | `"lfdn"` | Unipark-Systemspalte prüfen |
 | `dispcode` | Teilnahmestatus / Dispositionscode | `"dispcode"` | `31` & `32` = regulär abgeschlossen |
 | `duration` | Bearbeitungsdauer in Sekunden | `"duration"` | Unipark-Systemspalte prüfen |
-| `group` | Chili-Food-Bedingung | `"c_0002"` | `1` = Kontrolle, `2` = Gruppe 2 (Rhyme-as-Reason), `3` = Gruppe 6 (anderer Nudge); `c_0006` ist **keine** Gruppenvariable |
+| `group` | Chili-Food-Bedingung | `"c_0002"` | `1` = Kontrolle, `2` = Gruppe 2 (Rhyme-as-Reason), `3` = Gruppe 6 (Anthropomorphismus); `c_0006` ist **keine** Gruppenvariable |
 | `purchase_prob_control` | Kaufwahrscheinlichkeit, Kontrollbedingung | `"v_99"` | ausgewählt bei `c_0002 = 1` |
 | `purchase_prob_group2` | Kaufwahrscheinlichkeit, Gruppe 2 | `"v_100"` | ausgewählt bei `c_0002 = 2` |
 | `purchase_prob_group6` | Kaufwahrscheinlichkeit, Gruppe 6 | `"v_101"` | ausgewählt bei `c_0002 = 3` |
@@ -216,19 +216,15 @@ Aus derselben Quelldatei (`auswertung_chili_health.qmd`) erzeugt Quarto zwei gez
 
 - **Kapitel 3.1 – Setup & Settings:** Paketinitialisierung, Zeitstempel-Management, zentrale `SETTINGS` inkl. automatischer Eingabeprüfung (`validate_settings()`), APA-7-Helfer.
 - **Kapitel 3.2 – Datenimport & Bereinigung:** Automatische Trennzeichenerkennung, Konvertierung von Unipark-Missings (`-77`, `-66`, `-99`, `-88`), defensive Faktor-Kodierung.
-- **Kapitel 3.3 – Filterkaskade (Stichprobenfluss):** Achtstufiges Ausschlussprotokoll inkl. Wasserfall-Grafik (Abbildung 1) und Speicherung von `df_pre`, `df_clean` und `df_not_enrolled`.
-- **Kapitel 3.4 – Power- & Sensitivitätsanalyse:** A-priori-Stichprobenplanung ($d = 0.20, 0.50, 0.80$), Post-hoc-Power, MDES und Power-Kurven (Abbildung 2) sowie direkter Prä-Post-Bereinigungsvergleich (Tabelle 3).
-- **Kapitel 3.5 – Deskriptivstatistik & Randomisierungscheck:** Metrische und kategoriale Stichprobenkennwerte, interaktiver Einzeldaten-Explorer sowie statistischer Balance Check über alle Kontrollvariablen.
-- **Kapitel 3.6 – Voraussetzungsprüfung:** Shapiro-Wilk-Tests, Schiefe, Kurtosis, Q-Q-Diagramme (Abbildung 3), Median-zentrierter Levene-Test (Brown-Forsythe) sowie Analyse von Boden- (`0 %`) und Deckeneffekten (`100 %`).
-- **Kapitel 3.7 – Inferenzstatistik I:** Unabhängiger Welch-$t$-Test (Haupttest), Student-$t$-Test, Mann-Whitney-$U$-Test, **verteilungsfreies Perzentil-Bootstrapping ($B = 2\,000$)** sowie **Äquivalenztest (TOST gegen $\text{SESOI} = \pm 5$ Prozentpunkte)** inkl. Cohen's $d$, Hedges' $g$ und rang-biserialer Korrelation $r_{\text{rb}}$.
-- **Kapitel 3.8 – Inferenzstatistik II (OLS-Regressionen):** Modell 1 (`AV ~ Gruppe`), Modell 2 (`AV ~ Gruppe + Alter + Ausbildung + Einkommen + Hochschulimmatrikulation` inkl. `VIF`- und **Cook's-Distanz-$D_i$-Diagnostik**) und exploratives Modell 3 (`AV ~ Gruppe * Hochschulimmatrikulation`).
-- **Kapitel 3.9 – Vertiefende & explorative Analysen:** Publikationsgrafiken (Violin-Boxplot-KI mit Gesamtmittelwert & Kerndichte, Abbildungen 4 & 5) samt interaktivem Grafik-Explorer, farbenblindfreundlicher Subgruppen-Interaktionsplot (Petrol/Violett mit Formkodierung, Abbildung 6), Spearman-Rangkorrelationsmatrix (Abbildung 7) sowie Binomialtest auf Rundungspräferenzen am Schieberegler (Abbildung 8).
-- **Kapitel 3.10 – Bereich B (Gruppe 6 vs. Kontrolle, explorativ):** Selbstprüfung der Fallzahlen (unabhängiger Basis-R-Recount, bricht bei Abweichung ab), Deskriptivstatistik, Randomisierungscheck, Voraussetzungen, Welch/Mann-Whitney/Bootstrap/TOST, Regression (Tabellen 15–19, Abbildung 9) – ohne gerichtete Hypothese.
-- **Kapitel 3.11 – Bereich C (gemeinsame Darstellung):** Drei-Gruppen-Grafik mit n und 95-%-KI (Abbildung 10), Forest-Plot der Differenzen zur Kontrolle (Abbildung 11), paarweise Welch-Kontraste inkl. explizitem Kontrast Gruppe 6 − Gruppe 2 mit Holm-Adjustierung, Welch-ANOVA und Kruskal-Wallis (Tabellen 20–21).
-- **Kapitel 3.12 – Sensitivitätsanalyse ohne `0 %`-Antworten (explorativ):** Anzahl/Anteil der `0 %`-Antworten, zusätzlich ausgeschlossene Personen und verbleibende Gruppengrössen je Bedingung, Fisher-Tests zum `0 %`-Anteil, Gegenüberstellung Haupt- vs. Sensitivitätsanalyse (Tabellen 22–23, Abbildungen 12–14). Methodische Grenze: Der Ausschluss erfolgt anhand einer Post-Treatment-Antwort und kann die Randomisierung aufheben.
-- **Kapitel 3.13 – Deskriptive Statistik der Gesamtstichprobe:** Stichprobenmerkmale je Bedingung inkl. Gruppenvergleichs-p (Tabelle 24), Verteilungskennwerte der Kaufwahrscheinlichkeit (Tabelle 25), Altersverteilung, Soziodemografie, Bearbeitungsdauer und Antwortverteilung (Abbildungen 15–18).
-- **Kapitel 3.14 – Erweiterte Analysen (explorativ):** ANCOVA (Typ II) mit Alter, Ausbildungsgrad und Geschlecht inkl. HC3-robuster Tests, partiellem η², Prüfung homogener Steigungen und kovariatenadjustierten Kontrasten (Tabellen 26–28, Abbildung 19); Zwei-Komponenten-Analyse der `0 %`-Antworten (logistisch + bedingtes lineares Modell, Tabellen 29–30, Abbildung 20); Median-Regression und Permutationstest (Tabelle 31); Robustheitsübersicht über alle Verfahren (Tabelle 32, Abbildung 21). Personen mit Geschlecht «Divers / keine Angabe» (sehr wenige) werden nur in den Modellen ausgeschlossen.
-- **Kapitel 3.15, 4 & 5 – Vollautomatische APA-7-Resultate & Diskussion:** Null hartcodierte Zahlen; sämtliche Kennwerte und Schlussfolgerungen werden dynamisch über die Berichtsobjekte `RPT` (Bereich A), `RPT_B`, `RPT_C` und `RPT_S` in klar gegliederte Absätze eingespeist.
+- **Kapitel 3.3 – Filterkaskade (Stichprobenfluss):** Achtstufiges Ausschlussprotokoll (Tabelle 1, Abbildung 1a) und **jede Filterstufe als eigener Datensatz** (`STAGES_ALL`, `STAGES_A` = Kontrolle + Gruppe 2, `STAGES_B` = Kontrolle + Gruppe 6; Zugriff z. B. `STAGES_A[["5"]]`). Stichprobenfluss je Vergleich mit umschaltbaren Reitern (Tabellen 2a–c, Abbildungen 1a–c). Weiterhin gespeichert: `df_pre`, `df_clean`, `df_not_enrolled` (je A und B).
+- **Kapitel 3.4 – Hilfsfunktionen & Selbstprüfung:** Gemeinsame Format-/Plot-Helfer und unabhängiger Basis-R-Recount der Fallzahlen (bricht bei Abweichung ab).
+- **Kapitel 3.5 – Deskriptive Statistik:** Alter, Geschlecht, Ausbildungsgrad, Einkommen, Hochschulimmatrikulation, Bearbeitungsdauer und Kaufwahrscheinlichkeit als Tabellen (Tabellen 3–5) und Grafiken (Abbildungen 2–8) in **drei umschaltbaren Sichten**: Gesamtstichprobe, Gruppe 2 vs. Kontrolle, Gruppe 6 vs. Kontrolle (Suffix a/b/c). Dazu ein interaktiver Einzeldaten-Explorer.
+- **Kapitel 3.6 – Randomisierungscheck & Voraussetzungsprüfung:** Balance-Check und Voraussetzungen (Shapiro-Wilk, Schiefe, Kurtosis, Q-Q, Levene, Boden-/Deckeneffekte) für Bereich A und B.
+- **Kapitel 3.7 – Inferenzstatistik I (einfache Tests):** Bereich A (Welch-$t$, Student-$t$, Mann-Whitney-$U$, Bootstrap, TOST, Effektstärken), Bereich B (explorativ), Bereich C (Drei-Gruppen-Grafik, Forest-Plot, paarweise Kontraste mit Holm, Welch-ANOVA, Kruskal-Wallis), Sensitivitätsanalyse ohne `0 %`-Antworten und **Tests auf jeder Filterstufe** (t-Tests und ANOVA je Stufe; Tabellen 16a–c).
+- **Kapitel 3.8 – Power- & Sensitivitätsanalyse:** A-priori-Stichprobenplanung, Post-hoc-Power, MDES, Power-Kurven sowie Prä-Post-Bereinigungsvergleich.
+- **Kapitel 3.9 – Vertiefende & explorative Analysen:** Publikationsgrafiken mit interaktivem Grafik-Explorer, Spearman-Korrelationen und Rundungsanalyse am Schieberegler.
+- **Kapitel 3.10 – Inferenzstatistik II (Regression, Moderation, ANCOVA) – am Schluss:** OLS-Regressionen (Modell 1–3 inkl. `VIF` und Cook's Distanz, Subgruppenanalyse) für Bereich A und B sowie ANCOVA (Typ II, HC3) mit Alter, Ausbildungsgrad und Geschlecht, Zwei-Komponenten-Modell der `0 %`-Antworten, Median-Regression, Permutationstest und Robustheitsübersicht.
+- **Kapitel 3.11, 4 & 5 – Vollautomatische APA-7-Resultate & Diskussion:** Null hartcodierte Zahlen; sämtliche Kennwerte und Schlussfolgerungen werden dynamisch über die Berichtsobjekte `RPT`, `RPT_B`, `RPT_C`, `RPT_S` und `RPT_D` in klar gegliederte Absätze eingespeist.
 
 ---
 
@@ -237,6 +233,6 @@ Aus derselben Quelldatei (`auswertung_chili_health.qmd`) erzeugt Quarto zwei gez
 1. **Filter vorab festlegen:** Schwellenwerte für Mindestalter (`min_age`), Speeder-Dauer (`min_duration_sec`) und optionalen Ausschluss immatrikulierter Personen (`exclude_enrolled_students`) vor der Ergebnisinterpretation festlegen.
 2. **Codebuch beachten:** Der aktuelle Export nutzt Schiebereglerwerte von 0 bis 100 und `v_immatrik` für Hochschulimmatrikulation (`1=Ja`, `2=Nein`). Gruppe 6 (`c_0002=3`, `v_101`) wird eigenständig und explorativ ausgewertet (Bereich B); `c_0006` ist keine Gruppenvariable.
 3. **Autorennamen eintragen:** Im YAML-Header von `auswertung_chili_health.qmd` unter `author:` die Namen aller Gruppenmitglieder eintragen.
-4. **Offene Angabe ergänzen:** Nudge-Typ und Stimulus von Gruppe 6 sind im Codebuch nicht dokumentiert und müssen im Methodenteil (Abschnitt «Studiendesign») ergänzt werden.
+4. **Offene Angabe ergänzen:** Der genaue Stimulus von Gruppe 6 (Chili-Figur mit Gesicht, Anthropomorphismus) ist im Codebuch nicht dokumentiert; Bildbeschrieb bzw. Wortlaut sollten im Methodenteil (Abschnitt «Versuchsablauf und experimentelle Stimuli») ergänzt werden.
 5. **Bericht neu rendern (`quarto render`):** Sowohl HTML als auch APA-7-PDF im neu erzeugten Zeitstempel-Ordner unter `output/` kurz auf Ausreisser und Stichprobengrösse prüfen.
 

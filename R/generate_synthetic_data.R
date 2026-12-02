@@ -6,7 +6,7 @@
 #
 # The synthetic file mirrors the variable structure of the real Unipark export
 # (`input/FinaleDatenZurAuswertung.csv`, see `input/Codebuch.pdf`):
-#   c_0002   group (1 = control, 2 = Rhyme-as-Reason / Group 2, 3 = other nudge / Group 6)
+#   c_0002   group (1 = control, 2 = Rhyme-as-Reason / Group 2, 3 = anthropomorphism nudge (chili figure with a face) / Group 6)
 #   v_99     purchase probability, control        (only answered if c_0002 = 1)
 #   v_100    purchase probability, Group 2        (only answered if c_0002 = 2)
 #   v_101    purchase probability, Group 6        (only answered if c_0002 = 3)

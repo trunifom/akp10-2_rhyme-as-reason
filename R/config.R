@@ -79,7 +79,7 @@ SETTINGS <- list(
     group_levels = c(
       "1" = "Kontrollgruppe (ohne Reim)",
       "2" = "Experimentalgruppe (mit Reim; Gruppe 2)",
-      "3" = "Anderer Nudge (Gruppe 6)"
+      "3" = "Anthropomorphismus (Gruppe 6)"
     ),
     # Short axis labels for joint three-group figures
     group_short_labels = c(
@@ -87,7 +87,7 @@ SETTINGS <- list(
       "2" = "Gruppe 2
 (Rhyme-as-Reason)",
       "3" = "Gruppe 6
-(anderer Nudge)"
+(Anthropomorphismus)"
     ),
     # Group codes (`c_0002`): reference, Rhyme-as-Reason arm, other-nudge arm
     code_control = "1",
