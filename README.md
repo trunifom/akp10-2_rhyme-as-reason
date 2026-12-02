@@ -224,6 +224,7 @@ Aus derselben Quelldatei (`auswertung_chili_health.qmd`) erzeugt Quarto zwei gez
 - **Kapitel 3.8 – Power- & Sensitivitätsanalyse:** A-priori-Stichprobenplanung, Post-hoc-Power, MDES, Power-Kurven sowie Prä-Post-Bereinigungsvergleich.
 - **Kapitel 3.9 – Vertiefende & explorative Analysen:** Publikationsgrafiken mit interaktivem Grafik-Explorer, Spearman-Korrelationen und Rundungsanalyse am Schieberegler.
 - **Kapitel 3.10 – Inferenzstatistik II (Regression, Moderation, ANCOVA) – am Schluss:** OLS-Regressionen (Modell 1–3 inkl. `VIF` und Cook's Distanz, Subgruppenanalyse) für Bereich A und B sowie ANCOVA (Typ II, HC3) mit Alter, Ausbildungsgrad und Geschlecht, Zwei-Komponenten-Modell der `0 %`-Antworten, Median-Regression, Permutationstest und Robustheitsübersicht.
+- **Übersicht & Interaktivität:** Der Resultate-Teil beginnt mit **«Kernaussagen auf einen Blick»** (Kennzahl-Karten, Kurzfazit, Übersichtsgrafik; alles dynamisch). Zwischenfazit-Boxen schliessen Deskriptive, einfache Tests und Regression ab. Neue Grafiken mit Hover/Zoom-Reiter (Plotly) und statischer Druckansicht: kumulative Verteilung (ECDF), Balance-Grafik (SMD), Effekt je Filterstufe, Subgruppen-Forest-Plot, ANCOVA-Koeffizienten.
 - **Kapitel 3.11, 4 & 5 – Vollautomatische APA-7-Resultate & Diskussion:** Null hartcodierte Zahlen; sämtliche Kennwerte und Schlussfolgerungen werden dynamisch über die Berichtsobjekte `RPT`, `RPT_B`, `RPT_C`, `RPT_S` und `RPT_D` in klar gegliederte Absätze eingespeist.
 
 ---

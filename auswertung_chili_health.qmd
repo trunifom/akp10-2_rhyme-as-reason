@@ -1851,6 +1851,31 @@ render_apa_table(
 :::
 
 
+
+```{r}
+#| label: desc-callout-objects
+#| echo: false
+dsc_n <- nrow(df_clean_all); dsc_age <- mean(df_clean_all$age, na.rm = TRUE)
+dsc_f <- 100 * mean(df_clean_all$gender == "Weiblich", na.rm = TRUE)
+dsc_u <- 100 * mean(df_clean_all$university_enrollment == "Ja", na.rm = TRUE)
+dsc_h <- 100 * mean(df_clean_all$education == "Hochschulabschluss", na.rm = TRUE)
+```
+
+::: {.content-visible when-format="html"}
+::: {.keybox .keybox-tip}
+**Zwischenfazit Stichprobe**
+
+Die Stichprobe (N = `r dsc_n`) ist im Mittel `r sprintf("%.1f", dsc_age)` Jahre alt, zu `r sprintf("%.0f", dsc_f)` % weiblich, zu `r sprintf("%.0f", dsc_h)` % hochschulgebildet und zu `r sprintf("%.0f", dsc_u)` % an einer Schweizer Hochschule immatrikuliert. Sie besteht überwiegend aus jungen, gut gebildeten Personen und ist **keine repräsentative Bevölkerungsstichprobe**; Verallgemeinerungen sind entsprechend vorsichtig zu formulieren.
+:::
+:::
+
+::: {.content-visible when-format="pdf"}
+> **Zwischenfazit Stichprobe**
+>
+> Die Stichprobe (N = `r dsc_n`) ist im Mittel `r sprintf("%.1f", dsc_age)` Jahre alt, zu `r sprintf("%.0f", dsc_f)` % weiblich, zu `r sprintf("%.0f", dsc_h)` % hochschulgebildet und zu `r sprintf("%.0f", dsc_u)` % an einer Schweizer Hochschule immatrikuliert. Sie besteht überwiegend aus jungen, gut gebildeten Personen und ist **keine repräsentative Bevölkerungsstichprobe**; Verallgemeinerungen sind entsprechend vorsichtig zu formulieren.
+:::
+
+
 ## Randomisierungscheck und Voraussetzungsprüfung
 
 Bevor wir die Gruppen vergleichen, prüfen wir für beide Vergleiche (Bereich A: Gruppe 2 vs. Kontrolle; Bereich B: Gruppe 6 vs. Kontrolle), ob die Zufallszuweisung die Gruppen in den erhobenen Hintergrundmerkmalen ausgeglichen hat, und ob die Verteilungsannahmen der Testverfahren plausibel sind.
@@ -2071,6 +2096,89 @@ render_apa_table(
 )
 ```
 
+### Balance-Grafik: standardisierte Unterschiede der Hintergrundmerkmale
+
+Die Grafik ergänzt den Randomisierungscheck um standardisierte Mittelwertdifferenzen (SMD; Behandlungsgruppe minus Kontrolle, in Standardabweichungen). Üblich gelten $|SMD| < 0.10$ als sehr gut und $|SMD| < 0.25$ als akzeptabel ausgeglichen. Anders als $p$-Werte hängt die SMD nicht von der Stichprobengrösse ab. Binäre Merkmale (Geschlecht, Immatrikulation) gehen als Anteil, ordinale Merkmale als Rangstufen ein.
+
+```{r}
+#| label: balance-love-plot
+
+smd_arm <- function(df, lv, arm_label) {
+  d <- df
+  d$trt <- d$group == lv[2]
+  vars <- list(
+    "Alter (Jahre)"                      = d$age,
+    "Ausbildungsgrad (Stufe)"            = d$education_num,
+    "Einkommen (Stufe)"                  = d$income_num,
+    "Weiblich (Anteil)"                  = as.numeric(d$gender == "Weiblich"),
+    "Hochschulimmatrikulation (Anteil)"  = as.numeric(d$university_enrollment == "Ja"),
+    "Bearbeitungsdauer (log Sek.)"       = log(d$duration)
+  )
+  dplyr::bind_rows(lapply(names(vars), function(nm) {
+    x <- vars[[nm]]; ok <- !is.na(x)
+    x1 <- x[ok & d$trt]; x0 <- x[ok & !d$trt]
+    n1 <- length(x1); n0 <- length(x0)
+    sp <- sqrt((stats::var(x1) + stats::var(x0)) / 2)
+    smd <- if (is.finite(sp) && sp > 0) (mean(x1) - mean(x0)) / sp else NA_real_
+    se <- sqrt((n1 + n0) / (n1 * n0) + smd^2 / (2 * (n1 + n0)))
+    tibble::tibble(Vergleich = arm_label, Merkmal = nm, smd = smd, lo = smd - 1.96 * se, hi = smd + 1.96 * se)
+  }))
+}
+love_df <- dplyr::bind_rows(
+  smd_arm(df_clean,    lvl_A, "Gruppe 2 (Rhyme) vs. Kontrolle"),
+  smd_arm(df_clean_g6, lvl_B, "Gruppe 6 (Anthropomorphismus) vs. Kontrolle")
+) |>
+  dplyr::mutate(Merkmal = factor(Merkmal, levels = rev(unique(Merkmal))),
+                text = sprintf("%s\n%s\nSMD = %.2f [%.2f, %.2f]", Vergleich, Merkmal, smd, lo, hi))
+love_cols <- setNames(c(SETTINGS$design$col_experimental, SETTINGS$design$col_group6), unique(love_df$Vergleich))
+p_love <- ggplot(love_df, aes(x = smd, y = Merkmal, color = Vergleich, text = text)) +
+  annotate("rect", xmin = -0.1, xmax = 0.1, ymin = -Inf, ymax = Inf, fill = "#16A34A", alpha = 0.08) +
+  geom_vline(xintercept = 0, color = SETTINGS$design$col_neutral) +
+  geom_vline(xintercept = c(-0.25, 0.25), linetype = "dashed", color = SETTINGS$design$col_neutral) +
+  geom_pointrange(aes(xmin = lo, xmax = hi), position = position_dodge(width = 0.6), size = 0.7, linewidth = 0.9) +
+  scale_color_manual(values = love_cols) +
+  labs(title = "Abbildung 10: Randomisierungscheck – standardisierte Unterschiede (SMD)",
+       subtitle = "Grüner Bereich: |SMD| < 0.10; gestrichelt: ±0.25",
+       x = "Standardisierte Mittelwertdifferenz (Behandlungsgruppe − Kontrolle)", y = NULL, color = NULL,
+       caption = "Anmerkung. Punkte = SMD, Balken = 95-%-Konfidenzintervalle (Näherung). Bei Ordinalmerkmalen Rangstufen als metrisch behandelt.") +
+  theme(legend.position = "top")
+save_pub_plot(p_love, "abb302_balance_smd", width = 9.0, height = 5.0)
+love_ok <- all(abs(love_df$smd) < 0.25, na.rm = TRUE)
+```
+
+::: {.content-visible when-format="html"}
+::: {.panel-tabset}
+#### Interaktiv (Hover, Zoom)
+```{r}
+#| label: love-html
+#| echo: false
+if (knitr::is_html_output()) plotly::ggplotly(p_love, tooltip = "text") |> plotly::layout(legend = list(orientation = "h", y = -0.2))
+```
+
+#### Statische Druckansicht
+```{r}
+#| label: love-static
+#| echo: false
+#| fig-width: 9.0
+#| fig-height: 5.0
+p_love
+```
+:::
+:::
+
+::: {.content-visible when-format="pdf"}
+```{r}
+#| label: love-pdf
+#| echo: false
+#| fig-width: 9.0
+#| fig-height: 5.0
+p_love
+```
+:::
+
+
+Die standardisierten Unterschiede liegen `r ifelse(love_ok, "in beiden Vergleichen bei allen Merkmalen unter 0.25 und sprechen damit für eine gelungene Randomisierung", "bei mindestens einem Merkmal über 0.25; dieses Merkmal sollte in den Modellen als Kovariate berücksichtigt werden")`.
+
 ## Inferenzstatistik I: Gruppenvergleiche (t-Tests, Mann-Whitney-U-Test, Bootstrapping, Äquivalenz)
 
 Dieses Kapitel enthält die einfachen inferenzstatistischen Gruppenvergleiche für beide Nudges (Bereich A, B), die gemeinsame Gegenüberstellung (Bereich C), die Wirkung der Datenbereinigung auf die Testergebnisse (alle Filterstufen) und die Sensitivitätsanalyse ohne `0 %`-Antworten. Regressionen und ANCOVA folgen erst am Schluss (Inferenzstatistik II).
@@ -2219,7 +2327,7 @@ csv_inf_g6 <- save_table_csv(inference_table_g6, "tab18_bereich_b_inferenzstatis
 # Figure 9
 p_main_g6 <- plot_group_distribution(
   df_clean_g6,
-  title    = "Abbildung 10: Bereich B – Kaufwahrscheinlichkeit nach Bedingung (Kontrolle vs. Anthropomorphismus, Gruppe 6)",
+  title    = "Abbildung 11: Bereich B – Kaufwahrscheinlichkeit nach Bedingung (Kontrolle vs. Anthropomorphismus, Gruppe 6)",
   subtitle = sprintf("Explorativ | Delta M = %s %%-Punkte %s | Welch-p %s | Cohens d = %s %s",
                      fsg(cmp_g6$diff), fci(cmp_g6$diff_lo, cmp_g6$diff_hi), fmt_p(cmp_g6$p_two),
                      f2(cmp_g6$d), fci(cmp_g6$d_lo, cmp_g6$d_hi)),
@@ -2276,7 +2384,7 @@ p_main_g6
 
 ### Bereich C: Gemeinsame grafische Gegenüberstellung der Bedingungen
 
-Dieser Bereich stellt Kontrolle, Gruppe 2 (Rhyme-as-Reason) und Gruppe 6 (Anthropomorphismus) gemeinsam dar. Die Verteilungsgrafik (Abbildung 11) zeigt Gruppengrössen und 95-%-Konfidenzintervalle der Mittelwerte; die Forest-Grafik (Abbildung 12) zeigt die geschätzten Differenzen beider Nudges zur Kontrolle mit 95-%-Konfidenzintervallen.
+Dieser Bereich stellt Kontrolle, Gruppe 2 (Rhyme-as-Reason) und Gruppe 6 (Anthropomorphismus) gemeinsam dar. Die Verteilungsgrafik (Abbildung 12) zeigt Gruppengrössen und 95-%-Konfidenzintervalle der Mittelwerte; die Forest-Grafik (Abbildung 13) zeigt die geschätzten Differenzen beider Nudges zur Kontrolle mit 95-%-Konfidenzintervallen.
 
 **Direkter Vergleich Gruppe 2 vs. Gruppe 6 (explorativ).** Ob sich die beiden Nudges unterscheiden, lässt sich nicht aus dem Vergleich ihrer einzelnen Signifikanzen («Gruppe 2 signifikant, Gruppe 6 nicht») ableiten. Wir berechnen deshalb einen ausdrücklichen Kontrast (Mittelwertdifferenz Gruppe 6 − Gruppe 2) mit Welch-Konfidenzintervall, der keine Gleichheit der Varianzen annimmt. Die drei paarweisen Kontraste bilden eine Familie; ihre $p$-Werte werden nach **Holm** adjustiert. Die Konfidenzintervalle sind nicht adjustiert. Weil beide Kontraste zur Kontrolle dieselbe Kontrollgruppe nutzen, sind sie positiv korreliert; der Holm-Ansatz bleibt davon unberührt (er benötigt keine Unabhängigkeit). Der Kontrast Gruppe 2 vs. Kontrolle ist a priori geplant (Hauptergebnis ist der unadjustierte Test aus Bereich A); alle anderen Kontraste sind explorativ. Ergänzend berichten wir einen Welch-ANOVA-Omnibustest und den Kruskal-Wallis-Test über alle drei Bedingungen.
 
@@ -2346,7 +2454,7 @@ c_pairs_txt <- sprintf("Welch-p: Gr. 2 vs. Kontr. %s | Gr. 6 vs. Kontr. %s | Gr.
                        fmt_p(contrasts_main$p_raw[1]), fmt_p(contrasts_main$p_raw[2]), fmt_p(contrasts_main$p_adj[3]))
 p_joint <- plot_group_distribution(
   df_clean_all,
-  title    = "Abbildung 11: Kaufwahrscheinlichkeit am Snackautomaten – Kontrolle, Gruppe 2 und Gruppe 6",
+  title    = "Abbildung 12: Kaufwahrscheinlichkeit am Snackautomaten – Kontrolle, Gruppe 2 und Gruppe 6",
   subtitle = c_pairs_txt,
   caption  = "Anmerkung. Weisse Raute = Gruppenmittelwert +/- 95-%-KI; Boxplot = Median & IQR. Die Kontrollgruppe ist für beide Nudges identisch."
 )
@@ -2377,7 +2485,7 @@ plot_forest_contrasts <- function(contr, title, subtitle = NULL, caption = NULL)
 
 p_forest_main <- plot_forest_contrasts(
   contrasts_main |> dplyr::mutate(analysis = "Hauptanalyse"),
-  title    = "Abbildung 12: Geschätzte Differenzen beider Nudges zur Kontrolle (und direkter Vergleich)",
+  title    = "Abbildung 13: Geschätzte Differenzen beider Nudges zur Kontrolle (und direkter Vergleich)",
   subtitle = "Mittelwertdifferenzen mit 95-%-Welch-Konfidenzintervallen; positive Werte = höhere Kaufwahrscheinlichkeit als in der Vergleichsgruppe",
   caption  = "Anmerkung. Die Konfidenzintervalle sind nicht für multiple Vergleiche adjustiert; Holm-adjustierte p-Werte in Tabelle 13. Direkter Vergleich Gruppe 6 vs. Gruppe 2 explorativ."
 )
@@ -2458,6 +2566,60 @@ p_joint
 p_forest_main
 ```
 :::
+
+### Verteilungsvergleich: kumulative Verteilung der Kaufwahrscheinlichkeit
+
+Die kumulative Verteilung (ECDF) zeigt für jeden Wert der Skala, welcher Anteil der Personen höchstens diese Kaufwahrscheinlichkeit angegeben hat. Eine Kurve, die weiter rechts verläuft, steht für höhere Kaufwahrscheinlichkeiten; der vertikale Abstand zwischen den Kurven ist der Unterschied im Anteil. Anders als der Mittelwert zeigt die Grafik, **wo** in der Verteilung ein Unterschied entsteht (z. B. nur am unteren Rand durch weniger `0 %`-Antworten oder über die ganze Skala).
+
+```{r}
+#| label: ecdf-plot
+
+ecdf_df <- df_clean_all |>
+  dplyr::mutate(grp = factor(as.character(group), levels = levels(group)))
+p_ecdf <- ggplot(ecdf_df, aes(x = purchase_prob, color = grp)) +
+  stat_ecdf(geom = "step", linewidth = 1.15, pad = TRUE) +
+  geom_vline(xintercept = 50, linetype = "dotted", color = SETTINGS$design$col_neutral) +
+  scale_color_manual(values = GROUP_PALETTE, labels = short_g(levels(ecdf_df$grp))) +
+  scale_x_continuous(breaks = seq(0, 100, 20)) +
+  scale_y_continuous(labels = function(x) paste0(round(100 * x), " %"), breaks = seq(0, 1, 0.25)) +
+  labs(title = "Abbildung 14: Kumulative Verteilung der Kaufwahrscheinlichkeit je Bedingung",
+       subtitle = "Weiter rechts verlaufende Kurve = höhere Kaufwahrscheinlichkeit; gepunktet: Skalenmitte (50 %)",
+       x = "Kaufwahrscheinlichkeit (%)", y = "Anteil der Personen mit höchstens diesem Wert", color = NULL,
+       caption = sprintf("Anmerkung. %s.", paste(sprintf("%s: n = %d", short_g(levels(ecdf_df$grp)), as.integer(table(ecdf_df$grp))), collapse = " | "))) +
+  theme(legend.position = "top")
+save_pub_plot(p_ecdf, "abb301_ecdf_kaufwahrscheinlichkeit", width = 8.8, height = 5.2)
+```
+
+::: {.content-visible when-format="html"}
+::: {.panel-tabset}
+#### Interaktiv (Hover, Zoom)
+```{r}
+#| label: ecdf-html
+#| echo: false
+if (knitr::is_html_output()) plotly::ggplotly(p_ecdf, tooltip = c("x", "y", "colour")) |> plotly::layout(legend = list(orientation = "h", y = -0.2))
+```
+
+#### Statische Druckansicht
+```{r}
+#| label: ecdf-static
+#| echo: false
+#| fig-width: 8.8
+#| fig-height: 5.2
+p_ecdf
+```
+:::
+:::
+
+::: {.content-visible when-format="pdf"}
+```{r}
+#| label: ecdf-pdf
+#| echo: false
+#| fig-width: 8.8
+#| fig-height: 5.2
+p_ecdf
+```
+:::
+
 
 ### Sensitivitätsanalyse ohne 0-%-Antworten (explorativ)
 
@@ -2562,7 +2724,7 @@ p_zero <- ggplot(zero_plot_df, aes(x = group, y = pct_zero, fill = group)) +
   scale_x_discrete(labels = setNames(SETTINGS$coding$group_short_labels, lvl_names)) +
   scale_y_continuous(limits = c(0, 60), labels = function(x) paste0(x, " %")) +
   labs(
-    title    = "Abbildung 13: Anteil exakter 0-%-Antworten je Bedingung",
+    title    = "Abbildung 15: Anteil exakter 0-%-Antworten je Bedingung",
     subtitle = "In der regulär bereinigten Stichprobe, mit exaktem 95-%-Konfidenzintervall (Clopper-Pearson)",
     x = NULL, y = "Anteil der Antworten mit 0 %",
     caption = sprintf("Anmerkung. Fisher-Tests auf Unterschiede im 0-%%-Anteil (Holm-adjustiert): Gr. 2 vs. Kontr. p %s; Gr. 6 vs. Kontr. p %s; Gr. 6 vs. Gr. 2 p %s.",
@@ -2573,7 +2735,7 @@ png_zero <- save_pub_plot(p_zero, "abb12_nullantworten_anteil", width = 8.2, hei
 
 p_joint_nozero <- plot_group_distribution(
   df_nozero_all,
-  title    = "Abbildung 14: Kaufwahrscheinlichkeit ohne 0-%-Antworten (Sensitivitätsanalyse, explorativ)",
+  title    = "Abbildung 16: Kaufwahrscheinlichkeit ohne 0-%-Antworten (Sensitivitätsanalyse, explorativ)",
   subtitle = sprintf("Welch-p: Gr. 2 vs. Kontr. %s | Gr. 6 vs. Kontr. %s | Gr. 6 vs. Gr. 2 %s (Holm)",
                      fmt_p(contrasts_sens$p_raw[1]), fmt_p(contrasts_sens$p_raw[2]), fmt_p(contrasts_sens$p_adj[3])),
   caption  = "Anmerkung. Nach dem Ausschluss aller Personen mit exakt 0 % in der zugewiesenen Chili-Food-Frage; n der Gruppen in der Achsenbeschriftung. Der Ausschluss erfolgt anhand der Antwort nach der Intervention."
@@ -2582,7 +2744,7 @@ png_joint_nozero <- save_pub_plot(p_joint_nozero, "abb13_sensitivitaet_verteilun
 
 p_forest_both <- plot_forest_contrasts(
   contrasts_both,
-  title    = "Abbildung 15: Differenzen zur Kontrolle – Hauptanalyse vs. Sensitivitätsanalyse ohne 0-%-Antworten",
+  title    = "Abbildung 17: Differenzen zur Kontrolle – Hauptanalyse vs. Sensitivitätsanalyse ohne 0-%-Antworten",
   subtitle = "Mittelwertdifferenzen mit 95-%-Welch-Konfidenzintervallen (unadjustiert)",
   caption  = "Anmerkung. Unterschiede zwischen den Analysen sind kein Hinweis auf eine «richtigere» Analyse (Selektion anhand der Antwort nach der Intervention)."
 )
@@ -2784,6 +2946,89 @@ render_apa_table(stage_tests_all, caption = "Tabelle 16c: ANOVA, Welch-ANOVA und
 Über alle Filterstufen hinweg `r ifelse(stage_stable_A, "bleibt die Signifikanzentscheidung des Welch-Tests für Gruppe 2 gegenüber der Kontrolle unverändert", "wechselt die Signifikanzentscheidung des Welch-Tests für Gruppe 2 gegenüber der Kontrolle je nach Filterstufe")` (kleinster $p$-Wert $p$ `r fmt_p(min(p_stage_A))`, grösster $p$ `r fmt_p(max(p_stage_A))`); für Gruppe 6 `r ifelse(stage_stable_B, "bleibt sie ebenfalls unverändert", "wechselt sie je nach Filterstufe")` (kleinster $p$ `r fmt_p(min(p_stage_B))`, grösster $p$ `r fmt_p(max(p_stage_B))`).
 
 
+### Wirkung der Datenbereinigung auf den Effekt (grafisch)
+
+Die Grafik zeigt die Mittelwertdifferenz mit 95-%-Konfidenzintervall auf jeder gespeicherten Filterstufe. Verlaufen die Intervalle auf allen Stufen auf derselben Seite der Nulllinie und ähnlich breit, hängt der Befund nicht von einzelnen Ausschlusskriterien ab.
+
+```{r}
+#| label: stage-forest-plot
+
+stage_numeric <- function(stages, lv, arm_label) {
+  dplyr::bind_rows(lapply(stage_ids_ok, function(id) {
+    d <- stages[[id]]
+    x1 <- d$purchase_prob[d$group == lv[1]]; x2 <- d$purchase_prob[d$group == lv[2]]
+    cmp <- compare_two_groups(x1, x2, alpha = SETTINGS$stats$alpha, boot_iter = 0L, seed = SETTINGS$stats$seed)
+    tibble::tibble(Vergleich = arm_label, Schritt = id,
+                   Stufe = stringr::str_wrap(paste0("Schritt ", id, ": ", STAGE_LABELS[[id]]), 36),
+                   n = length(x1) + length(x2), diff = cmp$diff, lo = cmp$diff_lo, hi = cmp$diff_hi, p = cmp$p_two)
+  }))
+}
+stage_num_df <- dplyr::bind_rows(
+  stage_numeric(STAGES_A, lvl_A, "Gruppe 2 (Rhyme) vs. Kontrolle"),
+  stage_numeric(STAGES_B, lvl_B, "Gruppe 6 (Anthropomorphismus) vs. Kontrolle")
+) |>
+  dplyr::mutate(Stufe = factor(Stufe, levels = rev(unique(Stufe))),
+                text = sprintf("%s\n%s\nn = %d\nDelta M = %+.2f [%.2f, %.2f]\nWelch-p %s", Vergleich, Stufe, n, diff, lo, hi, fmt_p(p)))
+p_stage <- ggplot(stage_num_df, aes(x = diff, y = Stufe, color = Vergleich, text = text)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = SETTINGS$design$col_neutral) +
+  geom_pointrange(aes(xmin = lo, xmax = hi), size = 0.65, linewidth = 0.9) +
+  facet_wrap(~ Vergleich, ncol = 2) +
+  scale_color_manual(values = setNames(c(SETTINGS$design$col_experimental, SETTINGS$design$col_group6), unique(stage_num_df$Vergleich)), guide = "none") +
+  labs(title = "Abbildung 18: Mittelwertdifferenz auf jeder Filterstufe",
+       subtitle = "Behandlungsgruppe − Kontrolle in Prozentpunkten mit 95-%-Konfidenzintervall (Welch)",
+       x = "Differenz in %-Punkten", y = NULL,
+       caption = "Anmerkung. Schrittnummern wie in Tabelle 1. Nur Stufen mit gültiger Kaufwahrscheinlichkeit (ab Schritt 3).") +
+  theme(strip.text = element_text(face = "bold"))
+save_pub_plot(p_stage, "abb303_filterstufen_forest", width = 10.0, height = 5.6)
+```
+
+::: {.content-visible when-format="html"}
+::: {.panel-tabset}
+#### Interaktiv (Hover, Zoom)
+```{r}
+#| label: stagef-html
+#| echo: false
+if (knitr::is_html_output()) plotly::ggplotly(p_stage, tooltip = "text") |> plotly::layout(legend = list(orientation = "h", y = -0.2))
+```
+
+#### Statische Druckansicht
+```{r}
+#| label: stagef-static
+#| echo: false
+#| fig-width: 10.0
+#| fig-height: 5.6
+p_stage
+```
+:::
+:::
+
+::: {.content-visible when-format="pdf"}
+```{r}
+#| label: stagef-pdf
+#| echo: false
+#| fig-width: 10.0
+#| fig-height: 5.6
+p_stage
+```
+:::
+
+
+
+::: {.content-visible when-format="html"}
+::: {.keybox .keybox-tip}
+**Zwischenfazit einfache Gruppenvergleiche**
+
+Gruppe 2 (Rhyme) vs. Kontrolle: `r fsg(contrasts_main$diff[1], 1)` %-Punkte, Welch $p$ `r fmt_p(contrasts_main$p_raw[1])` (`r ifelse(contrasts_main$p_raw[1] < SETTINGS$stats$alpha, "signifikant", "nicht signifikant")`). Gruppe 6 (Anthropomorphismus) vs. Kontrolle: `r fsg(contrasts_main$diff[2], 1)` %-Punkte, Welch $p$ `r fmt_p(contrasts_main$p_raw[2])` (`r ifelse(contrasts_main$p_raw[2] < SETTINGS$stats$alpha, "signifikant", "nicht signifikant")`). Direkter Vergleich Gruppe 6 − Gruppe 2: `r fsg(contrasts_main$diff[3], 1)` %-Punkte (Holm-$p$ `r fmt_p(contrasts_main$p_adj[3])`). Über alle Filterstufen `r ifelse(stage_stable_A, "bleibt die Entscheidung für Gruppe 2 unverändert", "wechselt die Entscheidung für Gruppe 2")`.
+:::
+:::
+
+::: {.content-visible when-format="pdf"}
+> **Zwischenfazit einfache Gruppenvergleiche**
+>
+> Gruppe 2 (Rhyme) vs. Kontrolle: `r fsg(contrasts_main$diff[1], 1)` %-Punkte, Welch $p$ `r fmt_p(contrasts_main$p_raw[1])` (`r ifelse(contrasts_main$p_raw[1] < SETTINGS$stats$alpha, "signifikant", "nicht signifikant")`). Gruppe 6 (Anthropomorphismus) vs. Kontrolle: `r fsg(contrasts_main$diff[2], 1)` %-Punkte, Welch $p$ `r fmt_p(contrasts_main$p_raw[2])` (`r ifelse(contrasts_main$p_raw[2] < SETTINGS$stats$alpha, "signifikant", "nicht signifikant")`). Direkter Vergleich Gruppe 6 − Gruppe 2: `r fsg(contrasts_main$diff[3], 1)` %-Punkte (Holm-$p$ `r fmt_p(contrasts_main$p_adj[3])`). Über alle Filterstufen `r ifelse(stage_stable_A, "bleibt die Entscheidung für Gruppe 2 unverändert", "wechselt die Entscheidung für Gruppe 2")`.
+:::
+
+
 ## Prä-Post-Analyse: Power-Analyse und Sensitivitätsvergleich
 
 ### Teil A: A-priori-, Post-hoc- und Sensitivitäts-Power-Analyse
@@ -2907,7 +3152,7 @@ p_power <- ggplot(power_curve_df, aes(x = n_per_group, y = Power, color = Effekt
   scale_y_continuous(labels = scales::percent_format(accuracy = 1), limits = c(0, 1)) +
   scale_color_manual(values = c("#94A3B8", "#E09F3E", "#2B5C8F", "#2A9D8F")) +
   labs(
-    title    = "Abbildung 16: Statistische Power-Kurven für den Zweistichproben-t-Test",
+    title    = "Abbildung 19: Statistische Power-Kurven für den Zweistichproben-t-Test",
     subtitle = sprintf(
       "Bereinigte Stichprobe: N = %d (Kontrolle n = %d, Experimental n = %d) | Alpha = .05 (zweiseitig)",
       n_total_clean, n_ctrl_clean, n_exp_clean
@@ -3061,7 +3306,7 @@ render_apa_table(
 
 ### Hauptgrafiken zum Gruppenvergleich und interaktiver Grafik-Explorer
 
-Um nicht nur Mittelwerte, sondern das gesamte Antwortverhalten sichtbar zu machen, kombiniert Abbildung 17 die Verteilungsform (Violinplot), Median und Quartile (Boxplot), alle Einzelwerte sowie den Gruppenmittelwert samt 95-%-Konfidenzintervall; Abbildung 18 ergänzt den direkten Dichtevergleich. Im HTML-Bericht erlaubt der **interaktive Grafik-Explorer** zudem, Punkt-Farben und Stichprobenfilter frei umzuschalten.
+Um nicht nur Mittelwerte, sondern das gesamte Antwortverhalten sichtbar zu machen, kombiniert Abbildung 20 die Verteilungsform (Violinplot), Median und Quartile (Boxplot), alle Einzelwerte sowie den Gruppenmittelwert samt 95-%-Konfidenzintervall; Abbildung 21 ergänzt den direkten Dichtevergleich. Im HTML-Bericht erlaubt der **interaktive Grafik-Explorer** zudem, Punkt-Farben und Stichprobenfilter frei umzuschalten.
 
 ```{r}
 #| label: viz-main-and-interactive-explorer
@@ -3119,7 +3364,7 @@ p_main_group <- ggplot(df_clean, aes(x = group, y = purchase_prob, fill = group,
   scale_color_manual(values = GROUP_PALETTE) +
   scale_y_continuous(breaks = seq(0, 100, 20), limits = c(-4, 114)) +
   labs(
-    title    = "Abbildung 17: Kaufwahrscheinlichkeit am Snackautomaten nach Versuchsgruppe",
+    title    = "Abbildung 20: Kaufwahrscheinlichkeit am Snackautomaten nach Versuchsgruppe",
     subtitle = sprintf(
       "Delta M = %+.2f %%-Punkte | Welch-t(%.1f) = %.2f, p %s | Cohens d = %.2f %s",
       diff_mean, welch_two$parameter, welch_two$statistic, fmt_p(welch_two$p.value),
@@ -3149,7 +3394,7 @@ p_density <- ggplot(df_clean, aes(x = purchase_prob, fill = group, color = group
   scale_color_manual(values = GROUP_PALETTE) +
   scale_x_continuous(breaks = seq(0, 100, 20), limits = c(0, 100)) +
   labs(
-    title    = "Abbildung 18: Verteilungsdichte der Kaufwahrscheinlichkeit je Gruppe",
+    title    = "Abbildung 21: Verteilungsdichte der Kaufwahrscheinlichkeit je Gruppe",
     subtitle = "Überlagerte Histogramme (Klassenbreite 10 %-Punkte) und Kerndichteschätzungen",
     x        = "Kaufwahrscheinlichkeit (%)",
     y        = "Relative Dichte",
@@ -3463,7 +3708,7 @@ p_corr <- ggplot(corr_long_df, aes(x = Var1, y = Var2, fill = rho)) +
     midpoint = 0, limits = c(-1, 1), name = "Spearman rho:"
   ) +
   labs(
-    title    = "Abbildung 19: Spearman-Rangkorrelationsmatrix der Untersuchungsvariablen",
+    title    = "Abbildung 22: Spearman-Rangkorrelationsmatrix der Untersuchungsvariablen",
     subtitle = "Paarweise vollständige Beobachtungen in der bereinigten Stichprobe",
     x        = NULL,
     y        = NULL,
@@ -3583,7 +3828,7 @@ p_rounding <- ggplot(spike_df, aes(x = iv_round, y = Häufigkeit, fill = Ankerty
   guides(fill = guide_legend(nrow = 2, byrow = TRUE)) +
   scale_x_continuous(breaks = seq(0, 100, 10), limits = c(-1, 101)) +
   labs(
-    title    = "Abbildung 20: Antwortmuster und Ankerpunkte am Schieberegler (0-100 %)",
+    title    = "Abbildung 23: Antwortmuster und Ankerpunkte am Schieberegler (0-100 %)",
     subtitle = sprintf(
       "Viertel-Anker (0, 25, 50, 75, 100 %%): %.1f %% beobachtet vs. %.1f %% Erwartungswert (p %s)",
       pct_focal_obs, pct_focal_theo, fmt_p(binom_focal_res$p.value)
@@ -3811,7 +4056,7 @@ render_apa_table(
 
 ### Subgruppenanalyse: An Schweizer Hochschulen immatrikuliert vs. nicht immatrikuliert
 
-Das Codebuch erhebt die aktuelle Immatrikulation an einer Schweizer Hochschule, nicht ein Psychologiestudium. Wir vergleichen daher den Gruppenunterschied explorativ nach diesem Merkmal, ohne daraus psychologiespezifisches Vorwissen abzuleiten. Für eine klare visuelle Trennung von den Hauptgruppenfarben (Blau/Korallrot) verwenden wir in Abbildung 21 eine eigene, farbenblindfreundliche Farb- und Formkodierung (Petrol-Kreise vs. Violett-Dreiecke).
+Das Codebuch erhebt die aktuelle Immatrikulation an einer Schweizer Hochschule, nicht ein Psychologiestudium. Wir vergleichen daher den Gruppenunterschied explorativ nach diesem Merkmal, ohne daraus psychologiespezifisches Vorwissen abzuleiten. Für eine klare visuelle Trennung von den Hauptgruppenfarben (Blau/Korallrot) verwenden wir in Abbildung 24 eine eigene, farbenblindfreundliche Farb- und Formkodierung (Petrol-Kreise vs. Violett-Dreiecke).
 
 ```{r}
 #| label: subgroup-enrollment-interaction
@@ -3892,7 +4137,7 @@ p_interaction <- ggplot(
   scale_shape_manual(values = c("Ja" = 17, "Nein" = 16)) +
   scale_y_continuous(breaks = seq(0, 100, 20), limits = c(0, 100)) +
   labs(
-    title    = "Abbildung 21: Interaktionsplot (Versuchsgruppe x Hochschulimmatrikulation)",
+    title    = "Abbildung 24: Interaktionsplot (Versuchsgruppe x Hochschulimmatrikulation)",
     subtitle = sprintf(
       "Interaktionsterm in Modell 3: b = %+.2f %%-Punkte, p %s",
       b_inter_val, fmt_p(p_inter_val)
@@ -3952,6 +4197,86 @@ p_interaction
 p_interaction
 ```
 :::
+
+### Subgruppen-Übersicht: Wo wirkt der Nudge? (explorativ)
+
+Die Grafik zeigt die Mittelwertdifferenz zur Kontrolle getrennt nach Teilgruppen (Geschlecht, Alter, Ausbildung, Immatrikulation, Einkommen). Sie dient der Hypothesengenerierung: Die Teilgruppen sind klein, die Konfidenzintervalle breit, und es wird nicht für multiples Testen korrigiert. Ein Unterschied zwischen Teilgruppen ist erst dann belegt, wenn der Interaktionstest (siehe oben) signifikant ist. Teilgruppen mit weniger als fünf Personen je Bedingung werden nicht dargestellt.
+
+```{r}
+#| label: subgroup-forest-plot
+
+age_med <- stats::median(df_clean_all$age, na.rm = TRUE)
+inc_med <- stats::median(df_clean_all$income_num, na.rm = TRUE)
+sub_defs <- list(
+  Geschlecht      = function(d) ifelse(d$gender == "Weiblich", "Weiblich", ifelse(d$gender == "Männlich", "Männlich", NA_character_)),
+  Alter           = function(d) ifelse(is.na(d$age), NA_character_, ifelse(d$age <= age_med, sprintf("bis %.0f Jahre", age_med), sprintf("über %.0f Jahre", age_med))),
+  Ausbildung      = function(d) ifelse(is.na(d$education), NA_character_, ifelse(d$education == "Hochschulabschluss", "Hochschulabschluss", "anderer Abschluss")),
+  Immatrikulation = function(d) ifelse(is.na(d$university_enrollment), NA_character_, ifelse(d$university_enrollment == "Ja", "immatrikuliert", "nicht immatrikuliert")),
+  Einkommen       = function(d) ifelse(is.na(d$income_num), NA_character_, ifelse(d$income_num <= inc_med, "tieferes Einkommen", "höheres Einkommen"))
+)
+subgroup_effects <- function(df, lv, arm_label) {
+  dplyr::bind_rows(lapply(names(sub_defs), function(nm) {
+    lab <- sub_defs[[nm]](df)
+    dplyr::bind_rows(lapply(sort(unique(stats::na.omit(lab))), function(l) {
+      x1 <- df$purchase_prob[!is.na(lab) & lab == l & df$group == lv[1]]
+      x2 <- df$purchase_prob[!is.na(lab) & lab == l & df$group == lv[2]]
+      if (length(x1) < 5L || length(x2) < 5L) return(NULL)
+      cmp <- compare_two_groups(x1, x2, alpha = SETTINGS$stats$alpha, boot_iter = 0L, seed = SETTINGS$stats$seed)
+      tibble::tibble(Vergleich = arm_label, Merkmal = nm, Teilgruppe = l, n1 = length(x1), n2 = length(x2),
+                     diff = cmp$diff, lo = cmp$diff_lo, hi = cmp$diff_hi, p = cmp$p_two)
+    }))
+  }))
+}
+sub_df <- dplyr::bind_rows(
+  subgroup_effects(df_clean,    lvl_A, "Gruppe 2 (Rhyme) vs. Kontrolle"),
+  subgroup_effects(df_clean_g6, lvl_B, "Gruppe 6 (Anthropomorphismus) vs. Kontrolle")
+) |>
+  dplyr::mutate(Teilgruppe = factor(Teilgruppe, levels = rev(unique(Teilgruppe))),
+                text = sprintf("%s\n%s: %s\nn = %d / %d\nDelta M = %+.1f [%.1f, %.1f]\nWelch-p %s", Vergleich, Merkmal, Teilgruppe, n1, n2, diff, lo, hi, fmt_p(p)))
+save_table_csv(sub_df |> dplyr::select(-text), "tab401_subgruppeneffekte")
+p_sub <- ggplot(sub_df, aes(x = diff, y = Teilgruppe, color = Vergleich, text = text)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = SETTINGS$design$col_neutral) +
+  geom_pointrange(aes(xmin = lo, xmax = hi), position = position_dodge(width = 0.6), size = 0.6, linewidth = 0.85) +
+  facet_grid(Merkmal ~ ., scales = "free_y", space = "free_y", switch = "y") +
+  scale_color_manual(values = setNames(c(SETTINGS$design$col_experimental, SETTINGS$design$col_group6), unique(sub_df$Vergleich))) +
+  labs(title = "Abbildung 25: Mittelwertdifferenz zur Kontrolle nach Teilgruppen",
+       subtitle = "Explorativ; Behandlungsgruppe − Kontrolle in Prozentpunkten mit 95-%-Konfidenzintervall",
+       x = "Differenz in %-Punkten", y = NULL, color = NULL,
+       caption = sprintf("Anmerkung. Alter und Einkommen am Median der Gesamtstichprobe geteilt (Alter: %.0f Jahre). Teilgruppen mit n < 5 je Bedingung nicht dargestellt.", age_med)) +
+  theme(legend.position = "top", strip.placement = "outside", strip.text.y.left = element_text(angle = 0, face = "bold"))
+save_pub_plot(p_sub, "abb304_subgruppen_forest", width = 9.5, height = 7.0)
+```
+
+::: {.content-visible when-format="html"}
+::: {.panel-tabset}
+#### Interaktiv (Hover, Zoom)
+```{r}
+#| label: subf-html
+#| echo: false
+if (knitr::is_html_output()) plotly::ggplotly(p_sub, tooltip = "text") |> plotly::layout(legend = list(orientation = "h", y = -0.2))
+```
+
+#### Statische Druckansicht
+```{r}
+#| label: subf-static
+#| echo: false
+#| fig-width: 9.5
+#| fig-height: 7.0
+p_sub
+```
+:::
+:::
+
+::: {.content-visible when-format="pdf"}
+```{r}
+#| label: subf-pdf
+#| echo: false
+#| fig-width: 9.5
+#| fig-height: 7.0
+p_sub
+```
+:::
+
 
 ### Bereich B (Gruppe 6 vs. Kontrolle, explorativ): Lineare Regressionsanalysen
 
@@ -4096,7 +4421,7 @@ p_adjm <- dplyr::bind_rows(
                                 "Unadjustiert (Rohmittelwerte)" = SETTINGS$design$col_neutral)) +
   scale_x_discrete(labels = setNames(gsub("\n", " ", short_g(lvl_names)), lvl_names)) +
   scale_y_continuous(limits = c(0, NA)) +
-  labs(title = "Abbildung 22: Unadjustierte und kovariatenadjustierte Gruppenmittelwerte",
+  labs(title = "Abbildung 26: Unadjustierte und kovariatenadjustierte Gruppenmittelwerte",
        subtitle = sprintf("Adjustiert für Alter, Ausbildungsgrad und Geschlecht (n = %d Personen mit vollständigen Kovariaten)", nrow(df_m)),
        x = NULL, y = "Kaufwahrscheinlichkeit (%)", color = NULL, shape = NULL,
        caption = "Anmerkung. Punkte = Mittelwerte, Balken = 95-%-Konfidenzintervalle; adjustierte Mittelwerte standardisiert über die Kovariatenverteilung der Stichprobe.")
@@ -4189,7 +4514,7 @@ p_or <- hw |>
   geom_pointrange(aes(xmin = lo_or, xmax = hi_or), color = SETTINGS$design$col_experimental, size = 0.8, linewidth = 1.0) +
   geom_text(aes(label = lab), vjust = -1.2, size = 3.1) +
   scale_x_log10(breaks = c(0.25, 0.5, 1, 2, 4, 8)) +
-  labs(title = "Abbildung 23: Chance auf eine Antwort über 0 % (logistische Regression)",
+  labs(title = "Abbildung 27: Chance auf eine Antwort über 0 % (logistische Regression)",
        subtitle = "Odds Ratios mit 95-%-Wald-Konfidenzintervallen; adjustiert für Alter, Ausbildungsgrad und Geschlecht (alle Personen)",
        x = "Odds Ratio (logarithmische Skala; > 1 = höhere Chance auf eine Antwort über 0 %)", y = NULL,
        caption = "Anmerkung. Explorativ. Es werden keine Personen ausgeschlossen; die Modellierung ersetzt den nachträglichen Ausschluss der 0-%-Antworten.")
@@ -4275,7 +4600,7 @@ p_forest_rob <- ggplot(forest_rob, aes(x = diff, y = contrast, color = analysis,
   geom_pointrange(aes(xmin = diff_lo, xmax = diff_hi), position = position_dodge(width = 0.6), size = 0.75, linewidth = 0.95) +
   scale_color_manual(values = c("Welch (roh)" = SETTINGS$design$col_neutral, "ANCOVA adj. (HC3)" = SETTINGS$design$col_experimental,
                                 "Median-Regression adj." = SETTINGS$design$col_control)) +
-  labs(title = "Abbildung 24: Effekt der Nudges im Vergleich zur Kontrolle über mehrere Verfahren",
+  labs(title = "Abbildung 28: Effekt der Nudges im Vergleich zur Kontrolle über mehrere Verfahren",
        subtitle = "Differenzen in Prozentpunkten (Mittelwert bzw. Median) mit 95-%-Konfidenzintervallen",
        x = "Differenz in %-Punkten", y = NULL, color = NULL, shape = NULL,
        caption = "Anmerkung. Adjustiert für Alter, Ausbildungsgrad und Geschlecht. Median-Regression schätzt Mediandifferenzen, nicht Mittelwertdifferenzen.") +
@@ -4369,6 +4694,70 @@ p_forest_rob
 ```
 :::
 
+#### Regressionskoeffizienten grafisch (standardisierte Kovariaten)
+
+Die Grafik zeigt die Koeffizienten des ANCOVA-Modells in Prozentpunkten. Alter und Ausbildungsgrad sind z-standardisiert, ein Koeffizient gibt also die Veränderung der Kaufwahrscheinlichkeit pro Standardabweichung des Prädiktors an. So lassen sich die Grössenordnungen der Kovariaten direkt mit den Bedingungseffekten vergleichen.
+
+```{r}
+#| label: ancova-coef-plot
+
+df_mz <- df_m |> dplyr::mutate(age_z = as.numeric(scale(age)), edu_z = as.numeric(scale(education_num)))
+m_z   <- stats::lm(purchase_prob ~ group + age_z + edu_z + gender3, data = df_mz)
+vc_z  <- sandwich::vcovHC(m_z, type = "HC3")
+cz    <- lmtest::coeftest(m_z, vcov. = vc_z); ciz <- lmtest::coefci(m_z, vcov. = vc_z)
+zlab  <- c(
+  setNames("Gruppe 2 (Rhyme) vs. Kontrolle", paste0("group", lvl_g2)),
+  setNames("Gruppe 6 (Anthropomorphismus) vs. Kontrolle", paste0("group", lvl_g6)),
+  age_z = "Alter (pro SD)", edu_z = "Ausbildungsgrad (pro SD)", gender3Männlich = "Geschlecht: männlich (Ref.: weiblich)"
+)
+coef_plot_df <- tibble::tibble(term = rownames(cz), b = cz[, 1], lo = ciz[, 1], hi = ciz[, 2], p = cz[, 4]) |>
+  dplyr::filter(term != "(Intercept)") |>
+  dplyr::mutate(label = factor(unname(zlab[term]), levels = rev(unname(zlab[term]))),
+                typ = ifelse(grepl("^group", term), "Bedingung", "Kovariate"),
+                text = sprintf("%s\nb = %+.2f [%.2f, %.2f]\np (HC3) %s", label, b, lo, hi, fmt_p(p)))
+p_coef <- ggplot(coef_plot_df, aes(x = b, y = label, color = typ, text = text)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = SETTINGS$design$col_neutral) +
+  geom_pointrange(aes(xmin = lo, xmax = hi), size = 0.7, linewidth = 0.95) +
+  scale_color_manual(values = c(Bedingung = SETTINGS$design$col_experimental, Kovariate = SETTINGS$design$col_neutral)) +
+  labs(title = "Abbildung 29: Koeffizienten des ANCOVA-Modells (HC3-robust)",
+       subtitle = "Effekt auf die Kaufwahrscheinlichkeit in Prozentpunkten mit 95-%-Konfidenzintervall",
+       x = "Koeffizient (%-Punkte)", y = NULL, color = NULL,
+       caption = sprintf("Anmerkung. n = %d; Alter und Ausbildungsgrad z-standardisiert.", nrow(df_mz))) +
+  theme(legend.position = "top")
+save_pub_plot(p_coef, "abb305_ancova_koeffizienten", width = 9.0, height = 4.6)
+```
+
+::: {.content-visible when-format="html"}
+::: {.panel-tabset}
+#### Interaktiv (Hover, Zoom)
+```{r}
+#| label: coefp-html
+#| echo: false
+if (knitr::is_html_output()) plotly::ggplotly(p_coef, tooltip = "text") |> plotly::layout(legend = list(orientation = "h", y = -0.2))
+```
+
+#### Statische Druckansicht
+```{r}
+#| label: coefp-static
+#| echo: false
+#| fig-width: 9.0
+#| fig-height: 4.6
+p_coef
+```
+:::
+:::
+
+::: {.content-visible when-format="pdf"}
+```{r}
+#| label: coefp-pdf
+#| echo: false
+#| fig-width: 9.0
+#| fig-height: 4.6
+p_coef
+```
+:::
+
+
 #### Zusammenfassung der erweiterten Analysen
 
 ```{r}
@@ -4391,7 +4780,23 @@ same_dir <- sign(EXT$d2_adj) == sign(contrasts_main$diff[1])
 
 **Kovariatenadjustierte Gruppenunterschiede.** Der Gesamteffekt der Bedingung ist in der ANCOVA `r sigw(EXT$p_group)` (partielles $\eta^2$ = `r f2(EXT$eta, 3)`, $p$ `r fmt_p(EXT$p_group)`; HC3-robust: $p$ `r fmt_p(EXT$p_group_hc)`; Modell-$R^2$ = `r f2(EXT$r2, 3)`). Nach Adjustierung für Alter, Ausbildungsgrad und Geschlecht liegt die Kaufwahrscheinlichkeit in Gruppe 2 um `r f2(abs(EXT$d2_adj))` Prozentpunkte `r dirw(EXT$d2_adj)` als in der Kontrolle (Holm-adjustiertes $p$ `r fmt_p(EXT$d2_p)`; `r sigw(EXT$d2_p)`); die Richtung entspricht `r ifelse(same_dir, "derjenigen", "nicht derjenigen")` des unadjustierten Kontrasts. Für Gruppe 6 vs. Kontrolle beträgt die adjustierte Differenz `r fsg(EXT$d6_adj)` Prozentpunkte (Holm-$p$ `r fmt_p(EXT$d6_p)`), für Gruppe 6 vs. Gruppe 2 `r fsg(EXT$d62_adj)` Prozentpunkte (Holm-$p$ `r fmt_p(EXT$d62_p)`). Die Kovariaten selbst `r ifelse(all(c(EXT$age_p, EXT$edu_p, EXT$sex_p) >= sig_a), "tragen keinen signifikanten Anteil zur Varianzaufklärung bei", "tragen teilweise signifikant zur Varianzaufklärung bei (siehe Tabelle 25)")`. Die Annahme homogener Regressionssteigungen `r ifelse(slopes_ok, "wird nicht verletzt (keine signifikante Interaktion)", "ist teilweise verletzt (mindestens eine signifikante Interaktion; ANCOVA-Befunde sind vorsichtig zu interpretieren)")`.
 
-**Zwei-Komponenten- und robuste Verfahren.** Die Chance auf eine Antwort über 0 % ist in Gruppe 2 gegenüber der Kontrolle um den Faktor `r f2(EXT$or2)` verändert (Wald-$p$ `r fmt_p(EXT$or2_p)`). Median-Regression und Permutationstest `r ifelse(all(sign(rq_res[1:2, "est"]) == sign(contrasts_main$diff[1:2])) & all((rq_res[1:2, "p"] < sig_a) == (contrasts_main$p_raw[1:2] < sig_a)), "bestätigen das Muster der Welch-Tests (gleiche Richtung und gleiche Signifikanzentscheidung)", "weichen in Richtung oder Signifikanzentscheidung teilweise von den Welch-Tests ab (Tabelle 32)")`. Die Robustheit der Befunde über Verfahren hinweg ist in Tabelle 32 und Abbildung 24 zusammengefasst. Alle Analysen dieses Abschnitts sind explorativ; die Interpretation bleibt auf Assoziationen beschränkt, soweit sie nicht auf der Randomisierung beruht, und die Zwei-Komponenten-Teilanalyse bei Antworten über 0 % ist wegen Selektion nach der Intervention nicht kausal lesbar.
+**Zwei-Komponenten- und robuste Verfahren.** Die Chance auf eine Antwort über 0 % ist in Gruppe 2 gegenüber der Kontrolle um den Faktor `r f2(EXT$or2)` verändert (Wald-$p$ `r fmt_p(EXT$or2_p)`). Median-Regression und Permutationstest `r ifelse(all(sign(rq_res[1:2, "est"]) == sign(contrasts_main$diff[1:2])) & all((rq_res[1:2, "p"] < sig_a) == (contrasts_main$p_raw[1:2] < sig_a)), "bestätigen das Muster der Welch-Tests (gleiche Richtung und gleiche Signifikanzentscheidung)", "weichen in Richtung oder Signifikanzentscheidung teilweise von den Welch-Tests ab (Tabelle 32)")`. Die Robustheit der Befunde über Verfahren hinweg ist in Tabelle 32 und Abbildung 28 zusammengefasst. Alle Analysen dieses Abschnitts sind explorativ; die Interpretation bleibt auf Assoziationen beschränkt, soweit sie nicht auf der Randomisierung beruht, und die Zwei-Komponenten-Teilanalyse bei Antworten über 0 % ist wegen Selektion nach der Intervention nicht kausal lesbar.
+
+
+::: {.content-visible when-format="html"}
+::: {.keybox .keybox-tip}
+**Zwischenfazit Regression und ANCOVA**
+
+Nach Adjustierung für Alter, Ausbildungsgrad und Geschlecht beträgt der Unterschied Gruppe 2 vs. Kontrolle `r fsg(EXT$d2_adj, 1)` %-Punkte (Holm-$p$ `r fmt_p(EXT$d2_p)`) und Gruppe 6 vs. Kontrolle `r fsg(EXT$d6_adj, 1)` %-Punkte (Holm-$p$ `r fmt_p(EXT$d6_p)`). Die Kovariaten `r ifelse(all(c(EXT$age_p, EXT$edu_p, EXT$sex_p) >= SETTINGS$stats$alpha), "erklären keinen signifikanten Varianzanteil", "erklären teilweise signifikante Varianzanteile")`; die adjustierten Effekte entsprechen im Wesentlichen den unadjustierten.
+:::
+:::
+
+::: {.content-visible when-format="pdf"}
+> **Zwischenfazit Regression und ANCOVA**
+>
+> Nach Adjustierung für Alter, Ausbildungsgrad und Geschlecht beträgt der Unterschied Gruppe 2 vs. Kontrolle `r fsg(EXT$d2_adj, 1)` %-Punkte (Holm-$p$ `r fmt_p(EXT$d2_p)`) und Gruppe 6 vs. Kontrolle `r fsg(EXT$d6_adj, 1)` %-Punkte (Holm-$p$ `r fmt_p(EXT$d6_p)`). Die Kovariaten `r ifelse(all(c(EXT$age_p, EXT$edu_p, EXT$sex_p) >= SETTINGS$stats$alpha), "erklären keinen signifikanten Varianzanteil", "erklären teilweise signifikante Varianzanteile")`; die adjustierten Effekte entsprechen im Wesentlichen den unadjustierten.
+:::
+
 
 ## Dynamische Textbausteine für die automatisierte APA-7-Berichterstattung
 
@@ -4797,7 +5202,137 @@ RPT_D <- list(
 )
 ```
 
+```{r}
+#| label: key-findings-objects
+#| echo: false
+
+# ==============================================================================
+# Key numbers for the "Kernaussagen auf einen Blick" block (all derived, none typed)
+# ==============================================================================
+KM  <- contrasts_main
+alpha_k <- SETTINGS$stats$alpha
+sig_g2_methods <- c(
+  Welch = KM$p_raw[1], `Mann-Whitney` = KM$p_mw[1], ANCOVA = adj$contrasts$p_raw[1],
+  `Median-Regression` = rq_res[1, "p"], Permutation = perm_p[1], `Logistisch (>0 %)` = hw$p[1]
+)
+sig_g6_methods <- c(
+  Welch = KM$p_raw[2], `Mann-Whitney` = KM$p_mw[2], ANCOVA = adj$contrasts$p_raw[2],
+  `Median-Regression` = rq_res[2, "p"], Permutation = perm_p[2], `Logistisch (>0 %)` = hw$p[2]
+)
+n_sig_g2 <- sum(sig_g2_methods < alpha_k, na.rm = TRUE); n_meth <- length(sig_g2_methods)
+n_sig_g6 <- sum(sig_g6_methods < alpha_k, na.rm = TRUE)
+tone <- function(p, d) if (is.na(p) || p >= alpha_k) "neu" else if (d > 0) "pos" else "neg"
+
+KPI <- list(
+  list(title = "Bereinigte Stichprobe", value = sprintf("N = %d", nrow(df_clean_all)),
+       sub = sprintf("von %d Rohfällen (%.0f %%) | Kontrolle %d, Gruppe 2 %d, Gruppe 6 %d", n_initial, 100 * nrow(df_clean_all) / n_initial,
+                     sum(df_clean_all$group == lvl_control), sum(df_clean_all$group == lvl_g2), sum(df_clean_all$group == lvl_g6)),
+       tone = "info"),
+  list(title = "Gruppe 2 (Rhyme) vs. Kontrolle", value = sprintf("%+.1f %%-Pkt", KM$diff[1]),
+       sub = sprintf("95-%%-KI %s | Welch p %s | d = %.2f", fci(KM$diff_lo[1], KM$diff_hi[1], 1), fmt_p(KM$p_raw[1]), KM$d[1]),
+       tone = tone(KM$p_raw[1], KM$diff[1])),
+  list(title = "Gruppe 6 (Anthropomorphismus) vs. Kontrolle", value = sprintf("%+.1f %%-Pkt", KM$diff[2]),
+       sub = sprintf("95-%%-KI %s | Welch p %s | d = %.2f", fci(KM$diff_lo[2], KM$diff_hi[2], 1), fmt_p(KM$p_raw[2]), KM$d[2]),
+       tone = tone(KM$p_raw[2], KM$diff[2])),
+  list(title = "Gruppe 6 vs. Gruppe 2 (direkt)", value = sprintf("%+.1f %%-Pkt", KM$diff[3]),
+       sub = sprintf("95-%%-KI %s | Holm-p %s", fci(KM$diff_lo[3], KM$diff_hi[3], 1), fmt_p(KM$p_adj[3])),
+       tone = tone(KM$p_adj[3], KM$diff[3])),
+  list(title = "Robustheit Gruppe 2", value = sprintf("%d von %d", n_sig_g2, n_meth),
+       sub = "Verfahren signifikant (Welch, Mann-Whitney, ANCOVA, Median-Regression, Permutation, Logistisch)",
+       tone = if (n_sig_g2 == n_meth) "pos" else if (n_sig_g2 == 0) "neu" else "warn"),
+  list(title = "Filterstufen (Gruppe 2)", value = if (stage_stable_A) "stabil" else "wechselt",
+       sub = sprintf("Welch-p von %s bis %s über %d Stufen", fmt_p(min(p_stage_A)), fmt_p(max(p_stage_A)), length(p_stage_A)),
+       tone = if (stage_stable_A) "pos" else "warn")
+)
+
+kpi_html <- function(items) {
+  cards <- vapply(items, function(k) sprintf(
+    '<div class="kpi-card kpi-%s"><div class="kpi-title">%s</div><div class="kpi-value">%s</div><div class="kpi-sub">%s</div></div>',
+    k$tone, k$title, k$value, k$sub), character(1L))
+  paste0('<div class="kpi-grid">', paste(cards, collapse = ""), '</div>')
+}
+
+# Key figure: group means with raw data + effect forest with Holm p
+kf_a <- ggplot(df_clean_all, aes(x = group, y = purchase_prob, color = group)) +
+  geom_jitter(width = 0.18, alpha = 0.28, size = 1.4) +
+  geom_pointrange(data = sum_all, aes(y = mean_dv, ymin = ci_low, ymax = ci_high), color = "#0F172A", size = 0.9, linewidth = 1.1) +
+  scale_color_manual(values = GROUP_PALETTE, guide = "none") +
+  scale_x_discrete(labels = c("Kontrolle", "Gruppe 2
+(Rhyme)", "Gruppe 6
+(Anthropom.)")) +
+  labs(title = "Mittelwerte mit 95-%-KI", x = NULL, y = "Kaufwahrscheinlichkeit (%)") +
+  theme(plot.title = element_text(size = 11), axis.text.x = element_text(size = 8))
+kf_b <- KM |>
+  dplyr::mutate(contrast = factor(contrast, levels = rev(contrast)),
+                lab = sprintf("%+.1f  (Holm-p %s)", diff, fmt_p(p_adj))) |>
+  ggplot(aes(x = diff, y = contrast)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = SETTINGS$design$col_neutral) +
+  geom_pointrange(aes(xmin = diff_lo, xmax = diff_hi, color = p_adj < alpha_k), size = 0.8, linewidth = 1.0) +
+  geom_text(aes(label = lab), vjust = -1.0, size = 3) +
+  scale_color_manual(values = c(`TRUE` = SETTINGS$design$col_experimental, `FALSE` = SETTINGS$design$col_neutral), guide = "none") +
+  labs(title = "Unterschiede (Differenz in %-Punkten)", x = "Differenz in %-Punkten (95-%-KI)", y = NULL) +
+  theme(plot.title = element_text(size = 11))
+p_key <- kf_a + kf_b + patchwork::plot_layout(widths = c(1, 1.5)) +
+  patchwork::plot_annotation(title = "Kernaussagen auf einen Blick",
+    subtitle = "Links: Einzelantworten und Gruppenmittelwerte; rechts: geschätzte Unterschiede (rot = nach Holm-Korrektur signifikant)",
+    theme = theme(plot.title = element_text(face = "bold", size = 13), plot.subtitle = element_text(size = 9.5)))
+save_pub_plot(p_key, "abb000_kernaussagen", width = 11, height = 5)
+
+key_g2 <- sprintf("Gruppe 2 (Rhyme) liegt %.1f Prozentpunkte %s als die Kontrolle (95-%%-KI %s, Welch p %s, d = %.2f); %s.",
+                  abs(KM$diff[1]), ifelse(KM$diff[1] > 0, "höher", "tiefer"), fci(KM$diff_lo[1], KM$diff_hi[1], 1), fmt_p(KM$p_raw[1]), KM$d[1],
+                  ifelse(KM$p_raw[1] < alpha_k, "der Unterschied ist statistisch signifikant", "der Unterschied ist statistisch nicht signifikant"))
+key_g6 <- sprintf("Gruppe 6 (Anthropomorphismus) liegt %.1f Prozentpunkte %s als die Kontrolle (95-%%-KI %s, Welch p %s); %s.",
+                  abs(KM$diff[2]), ifelse(KM$diff[2] > 0, "höher", "tiefer"), fci(KM$diff_lo[2], KM$diff_hi[2], 1), fmt_p(KM$p_raw[2]),
+                  ifelse(KM$p_raw[2] < alpha_k, "der Unterschied ist statistisch signifikant", "der Unterschied ist statistisch nicht signifikant"))
+key_rob <- sprintf("Der Befund für Gruppe 2 ist in %d von %d Verfahren signifikant (ANCOVA adjustiert %s %%-Punkte); für Gruppe 6 in %d von %d.",
+                   n_sig_g2, n_meth, fsg(adj$contrasts$diff[1], 1), n_sig_g6, n_meth)
+key_cav <- "Einschränkungen: hypothetische Kaufabsicht (kein reales Verhalten), Online-Stichprobe mit mittlerer Fallzahl, Gruppe 6 explorativ ohne a priori Hypothese, gemeinsame Kontrollgruppe (die beiden Vergleiche sind nicht unabhängig)."
+```
+
 # Resultate
+
+## Kernaussagen auf einen Blick
+
+```{r}
+#| label: key-findings-cards
+#| echo: false
+#| results: asis
+if (knitr::is_html_output()) {
+  cat(kpi_html(KPI), "\n")
+} else {
+  cat(paste0("- **", vapply(KPI, `[[`, "", "title"), ":** ", vapply(KPI, `[[`, "", "value"), " (", vapply(KPI, `[[`, "", "sub"), ")", collapse = "
+"), "
+")
+}
+```
+
+::: {.content-visible when-format="html"}
+::: {.keybox .keybox-important}
+**Das Wichtigste in Kürze**
+
+- `r key_g2`
+- `r key_g6`
+- `r key_rob`
+- `r key_cav`
+:::
+:::
+
+::: {.content-visible when-format="pdf"}
+> **Das Wichtigste in Kürze**
+>
+> - `r key_g2`
+> - `r key_g6`
+> - `r key_rob`
+> - `r key_cav`
+:::
+
+```{r}
+#| label: key-findings-figure
+#| echo: false
+#| fig-width: 11
+#| fig-height: 5
+p_key
+```
 
 ## Stichprobe, Datenbereinigung und Randomisierungscheck
 
@@ -4813,7 +5348,7 @@ Die bereinigte Gesamtstichprobe umfasst $N = `r RPT_D$n_all`$ Personen (Bereich 
 
 In der Voraussetzungsprüfung (Tabelle 7 und Abbildung 9) ergab der Shapiro-Wilk-Test für die Kontrollgruppe $p$ `r RPT$shapiro_p_ctrl` und für die Experimentalgruppe $p$ `r RPT$shapiro_p_exp`. Exakte Bodeneffekte am linken Rand (`0 %`) zeigten sich bei `r RPT$floor_all_pct` % und Deckeneffekte am rechten Rand (`100 %`) bei `r RPT$ceil_all_pct` % der Befragten. Der Median-zentrierte Levene-Test (`r RPT$levene_apa`) `r RPT$levene_text`.
 
-Im zentralen Gruppenvergleich (Tabelle 10 sowie Abbildungen 17 und 5) erreichte die Kontrollgruppe ohne Reim eine durchschnittliche Kaufwahrscheinlichkeit von $M = `r RPT$m_ctrl`$ % ($SD = `r RPT$sd_ctrl`$, $Mdn = `r RPT$mdn_ctrl`$ %, $IQR = `r RPT$iqr_ctrl`$), während die Experimentalgruppe mit Reim bei $M = `r RPT$m_exp`$ % ($SD = `r RPT$sd_exp`$, $Mdn = `r RPT$mdn_exp`$ %, $IQR = `r RPT$iqr_exp`$) lag. Im unabhängigen Welch-$t$-Test, $t(`r RPT$welch_df`) = `r RPT$welch_t`$, zweiseitig $p$ `r RPT$welch_p_two`, einseitig $p$ `r RPT$welch_p_one`, `r RPT$main_decision_txt`.
+Im zentralen Gruppenvergleich (Tabelle 10 sowie Abbildungen 20 und 5) erreichte die Kontrollgruppe ohne Reim eine durchschnittliche Kaufwahrscheinlichkeit von $M = `r RPT$m_ctrl`$ % ($SD = `r RPT$sd_ctrl`$, $Mdn = `r RPT$mdn_ctrl`$ %, $IQR = `r RPT$iqr_ctrl`$), während die Experimentalgruppe mit Reim bei $M = `r RPT$m_exp`$ % ($SD = `r RPT$sd_exp`$, $Mdn = `r RPT$mdn_exp`$ %, $IQR = `r RPT$iqr_exp`$) lag. Im unabhängigen Welch-$t$-Test, $t(`r RPT$welch_df`) = `r RPT$welch_t`$, zweiseitig $p$ `r RPT$welch_p_two`, einseitig $p$ `r RPT$welch_p_one`, `r RPT$main_decision_txt`.
 
 Auch sämtliche ergänzenden Prüfverfahren stützten dieses Bild konsistent: Der klassische Student-$t$-Test ($t(`r RPT$student_df`) = `r RPT$student_t`$, $p$ `r RPT$student_p_two`), der verteilungsfreie Mann-Whitney-$U$-Test ($W = `r RPT$wilcox_w`$, zweiseitig $p$ `r RPT$wilcox_p_two`, einseitig $p$ `r RPT$wilcox_p_one`) sowie das verteilungsfreie Perzentil-Bootstrap-Intervall (`r RPT$boot_iter` Ziehungen: 95-%-KI `r RPT$boot_ci`) kamen zum gleichen Schluss (TOST-Äquivalenzprüfung gegen $\pm `r RPT$sesoi_pts`$ Prozentpunkte: $p$ `r RPT$tost_p`). Zusammengefasst lauten die zentralen Kennwerte des Haupttests:
 
@@ -4823,23 +5358,23 @@ Auch sämtliche ergänzenden Prüfverfahren stützten dieses Bild konsistent: De
 
 ## Bereich B: Anthropomorphismus (Gruppe 6 vs. Kontrolle; explorativ)
 
-Der Vergleich von Gruppe 6 mit der Kontrollgruppe umfasst $N = `r RPT_B$n_total`$ Personen ($n = `r RPT_B$n_ctrl`$ Kontrolle, $n = `r RPT_B$n_g6`$ Gruppe 6) und ist wegen der fehlenden Stimulusdokumentation insgesamt **explorativ**. Der Randomisierungscheck (Tabelle 8) `r RPT_B$balance_text`. Die Kontrollgruppe erreichte eine durchschnittliche Kaufwahrscheinlichkeit von $M = `r RPT_B$m_ctrl`$ % ($SD = `r RPT_B$sd_ctrl`$, $Mdn = `r RPT_B$mdn_ctrl`$ %), Gruppe 6 von $M = `r RPT_B$m_g6`$ % ($SD = `r RPT_B$sd_g6`$, $Mdn = `r RPT_B$mdn_g6`$ %; Tabelle 15, Abbildung 10). Exakte `0 %`-Antworten kamen in der Kontrolle bei `r RPT_B$floor_ctrl` % und in Gruppe 6 bei `r RPT_B$floor_g6` % der Befragten vor (Tabelle 9; Shapiro-Wilk Gruppe 6: $p$ `r RPT_B$shapiro_p_g6`; Levene-Test: `r RPT_B$levene_apa`).
+Der Vergleich von Gruppe 6 mit der Kontrollgruppe umfasst $N = `r RPT_B$n_total`$ Personen ($n = `r RPT_B$n_ctrl`$ Kontrolle, $n = `r RPT_B$n_g6`$ Gruppe 6) und ist wegen der fehlenden Stimulusdokumentation insgesamt **explorativ**. Der Randomisierungscheck (Tabelle 8) `r RPT_B$balance_text`. Die Kontrollgruppe erreichte eine durchschnittliche Kaufwahrscheinlichkeit von $M = `r RPT_B$m_ctrl`$ % ($SD = `r RPT_B$sd_ctrl`$, $Mdn = `r RPT_B$mdn_ctrl`$ %), Gruppe 6 von $M = `r RPT_B$m_g6`$ % ($SD = `r RPT_B$sd_g6`$, $Mdn = `r RPT_B$mdn_g6`$ %; Tabelle 15, Abbildung 11). Exakte `0 %`-Antworten kamen in der Kontrolle bei `r RPT_B$floor_ctrl` % und in Gruppe 6 bei `r RPT_B$floor_g6` % der Befragten vor (Tabelle 9; Shapiro-Wilk Gruppe 6: $p$ `r RPT_B$shapiro_p_g6`; Levene-Test: `r RPT_B$levene_apa`).
 
 Im zweiseitigen Welch-$t$-Test, $t(`r RPT_B$welch_df`) = `r RPT_B$welch_t`$, $p$ `r RPT_B$welch_p`, `r RPT_B$decision`. Die Mittelwertdifferenz (Gruppe 6 − Kontrolle) betrug $`r RPT_B$diff`$ Prozentpunkte (95-%-KI `r RPT_B$diff_ci`; Bootstrap-95-%-KI `r RPT_B$boot_ci`; Tabelle 11). Als Effektstärken ergaben sich Cohen's $d = `r RPT_B$d`$ (95-%-KI `r RPT_B$d_ci`), Hedges' $g = `r RPT_B$g`$ und eine rang-biseriale Korrelation von $r_{\text{rb}} = `r RPT_B$r_rb`$ (95-%-KI `r RPT_B$r_rb_ci`). Der Mann-Whitney-$U$-Test ($W = `r RPT_B$mw_w`$, $p$ `r RPT_B$mw_p`) und die TOST-Äquivalenzprüfung ($p$ `r RPT_B$tost_p`) ergänzen dieses Bild. Unter Kontrolle von Alter, Ausbildung, Einkommen und Hochschulimmatrikulation (Tabelle 24) lag der adjustierte Unterschied bei $b = `r RPT_B$mod2_b`$ Prozentpunkten (95-%-KI `r RPT_B$mod2_ci`, $p$ `r RPT_B$mod2_p`). Weil für Gruppe 6 keine Hypothese vorab festgelegt wurde, bewerten wir diese Befunde als Hinweise für künftige Studien und nicht als Bestätigung oder Widerlegung einer Wirkung.
 
 ## Bereich C: Gemeinsame Gegenüberstellung der beiden Nudges
 
-In der gemeinsamen Darstellung (Tabelle 12, Abbildung 11) lagen die Mittelwerte bei $M = `r RPT_C$m_ctrl`$ % (Kontrolle, $n = `r RPT_C$n_ctrl`$), $M = `r RPT_C$m_g2`$ % (Gruppe 2, $n = `r RPT_C$n_g2`$) und $M = `r RPT_C$m_g6`$ % (Gruppe 6, $n = `r RPT_C$n_g6`$). Die geschätzten Differenzen zur Kontrolle (Tabelle 13, Abbildung 12) betrugen für Gruppe 2 `r RPT_C$c_g2` und für Gruppe 6 `r RPT_C$c_g6`. Der unadjustierte Test aus Bereich A bleibt das Hauptergebnis zur a priori formulierten Hypothese; die Holm-Adjustierung berücksichtigt zusätzlich die explorativen Vergleiche. Omnibus-Tests über alle drei Bedingungen: `r RPT_C$omni_txt`.
+In der gemeinsamen Darstellung (Tabelle 12, Abbildung 12) lagen die Mittelwerte bei $M = `r RPT_C$m_ctrl`$ % (Kontrolle, $n = `r RPT_C$n_ctrl`$), $M = `r RPT_C$m_g2`$ % (Gruppe 2, $n = `r RPT_C$n_g2`$) und $M = `r RPT_C$m_g6`$ % (Gruppe 6, $n = `r RPT_C$n_g6`$). Die geschätzten Differenzen zur Kontrolle (Tabelle 13, Abbildung 13) betrugen für Gruppe 2 `r RPT_C$c_g2` und für Gruppe 6 `r RPT_C$c_g6`. Der unadjustierte Test aus Bereich A bleibt das Hauptergebnis zur a priori formulierten Hypothese; die Holm-Adjustierung berücksichtigt zusätzlich die explorativen Vergleiche. Omnibus-Tests über alle drei Bedingungen: `r RPT_C$omni_txt`.
 
 `r RPT_C$direct_txt` Der Kontrast Gruppe 6 − Gruppe 2 lautet `r RPT_C$c_direct`. Zu beachten ist, dass der Stimulus von Gruppe 6 (Anthropomorphismus) im Codebuch nicht dokumentiert ist und die Vergleichbarkeit der beiden Nudges daher eingeschränkt ist.
 
 ## Sensitivitätsanalyse ohne 0-%-Antworten (explorativ)
 
-In der regulär bereinigten Stichprobe ($N = `r RPT_S$n_regular`$) gaben $n = `r RPT_S$n_zero`$ Personen (`r RPT_S$pct_zero` %) exakt `0 %` an (Tabelle 14, Abbildung 13): `r RPT_S$z_ctrl` von `r RPT_S$nreg_ctrl` in der Kontrollgruppe (`r RPT_S$pz_ctrl` %), `r RPT_S$z_g2` von `r RPT_S$nreg_g2` in Gruppe 2 (`r RPT_S$pz_g2` %) und `r RPT_S$z_g6` von `r RPT_S$nreg_g6` in Gruppe 6 (`r RPT_S$pz_g6` %). Bei Anwendung der Ausschlussregel verbleiben $N = `r RPT_S$n_remaining`$ Personen: `r RPT_S$rem_ctrl` in der Kontrolle, `r RPT_S$rem_g2` in Gruppe 2 und `r RPT_S$rem_g6` in Gruppe 6. Als `0 %`-Antwort zählte stets der gültige Wert der zugewiesenen Frage; nicht angezeigte Fragen und Unipark-Missing-Codes wurden nicht als `0 %` gewertet.
+In der regulär bereinigten Stichprobe ($N = `r RPT_S$n_regular`$) gaben $n = `r RPT_S$n_zero`$ Personen (`r RPT_S$pct_zero` %) exakt `0 %` an (Tabelle 14, Abbildung 15): `r RPT_S$z_ctrl` von `r RPT_S$nreg_ctrl` in der Kontrollgruppe (`r RPT_S$pz_ctrl` %), `r RPT_S$z_g2` von `r RPT_S$nreg_g2` in Gruppe 2 (`r RPT_S$pz_g2` %) und `r RPT_S$z_g6` von `r RPT_S$nreg_g6` in Gruppe 6 (`r RPT_S$pz_g6` %). Bei Anwendung der Ausschlussregel verbleiben $N = `r RPT_S$n_remaining`$ Personen: `r RPT_S$rem_ctrl` in der Kontrolle, `r RPT_S$rem_g2` in Gruppe 2 und `r RPT_S$rem_g6` in Gruppe 6. Als `0 %`-Antwort zählte stets der gültige Wert der zugewiesenen Frage; nicht angezeigte Fragen und Unipark-Missing-Codes wurden nicht als `0 %` gewertet.
 
 Der Anteil exakter `0 %`-Antworten im Gruppenvergleich: `r RPT_S$zero_share_txt`. `r RPT_S$zero_share_eval`
 
-Die Gegenüberstellung von Haupt- und Sensitivitätsanalyse (Tabelle 15, Abbildungen 14 und 14) ergibt:
+Die Gegenüberstellung von Haupt- und Sensitivitätsanalyse (Tabelle 15, Abbildungen 16 und 14) ergibt:
 
 - `r RPT_S$txt_A`
 - `r RPT_S$txt_B`
@@ -4853,31 +5388,31 @@ Wiederholt man den Gruppenvergleich auf jeder gespeicherten Filterstufe (Tabelle
 
 ## Statistische Power und Prä-Post-Sensitivitätsbefunde
 
-Um einen mittelgrossen Nudge-Effekt von $d = 0.50$ mit einer Power von $1 - \beta = .80$ bei $\alpha = .05$ abzusichern, wären laut A-priori-Berechnung (Tabelle 17) insgesamt $N = `r RPT$apriori_n_med_two`$ Personen bei zweiseitiger bzw. $N = `r RPT$apriori_n_med_one`$ Personen bei gerichteter einseitiger Prüfung nötig gewesen (für kleine Effekte von $d = 0.20$ zweiseitig $N = `r RPT$apriori_n_sml_two`$). Mit den bereinigten $N = `r RPT$n_clean`$ Teilnehmenden des Vergleichs A erreichte die Studie eine Sensitivität (MDES; Abbildung 16) von $d = `r RPT$mdes_two`$ (zweiseitig) bzw. $d = `r RPT$mdes_one`$ (einseitig). Für einen mittleren Effekt ($d = 0.50$) lag die Teststärke bei `r RPT$pwr_med_two_pct` %, für den tatsächlich beobachteten Effekt bei `r RPT$pwr_obs_two_pct` % (zweiseitig) bzw. `r RPT$pwr_obs_one_pct` % (einseitig).
+Um einen mittelgrossen Nudge-Effekt von $d = 0.50$ mit einer Power von $1 - \beta = .80$ bei $\alpha = .05$ abzusichern, wären laut A-priori-Berechnung (Tabelle 17) insgesamt $N = `r RPT$apriori_n_med_two`$ Personen bei zweiseitiger bzw. $N = `r RPT$apriori_n_med_one`$ Personen bei gerichteter einseitiger Prüfung nötig gewesen (für kleine Effekte von $d = 0.20$ zweiseitig $N = `r RPT$apriori_n_sml_two`$). Mit den bereinigten $N = `r RPT$n_clean`$ Teilnehmenden des Vergleichs A erreichte die Studie eine Sensitivität (MDES; Abbildung 19) von $d = `r RPT$mdes_two`$ (zweiseitig) bzw. $d = `r RPT$mdes_one`$ (einseitig). Für einen mittleren Effekt ($d = 0.50$) lag die Teststärke bei `r RPT$pwr_med_two_pct` %, für den tatsächlich beobachteten Effekt bei `r RPT$pwr_obs_two_pct` % (zweiseitig) bzw. `r RPT$pwr_obs_one_pct` % (einseitig).
 
 Der Sensitivitätsvergleich über die Bereinigungsstufen hinweg (Tabelle 18) zeigt die Kennwerte vor den Alters- und Speeder-Filtern ($N = `r RPT$n_pre`$), im Hauptdatensatz ($N = `r RPT$n_clean`$) und nach zusätzlichem Ausschluss immatrikulierter Personen ($N = `r RPT$n_not_enrolled`$).
 
 ## Explorative Befunde zu Korrelationen und Antwortmustern
 
-Über alle untersuchten Hintergrundmerkmale hinweg fielen die bivariaten Zusammenhänge mit der Kaufwahrscheinlichkeit gering aus (Tabelle 19 und Abbildung 19; betragsmässig höchster Spearman-Koeffizient mit *`r RPT$top_cor_name`*: $\rho = `r RPT$top_cor_rho`$, $p$ `r RPT$top_cor_p`). Alter, formale Bildung, Einkommen und Bearbeitungszeit spielten für die spontane Kaufintention am Automaten folglich kaum eine Rolle.
+Über alle untersuchten Hintergrundmerkmale hinweg fielen die bivariaten Zusammenhänge mit der Kaufwahrscheinlichkeit gering aus (Tabelle 19 und Abbildung 22; betragsmässig höchster Spearman-Koeffizient mit *`r RPT$top_cor_name`*: $\rho = `r RPT$top_cor_rho`$, $p$ `r RPT$top_cor_p`). Alter, formale Bildung, Einkommen und Bearbeitungszeit spielten für die spontane Kaufintention am Automaten folglich kaum eine Rolle.
 
-Deutlich zeigte sich hingegen ein fragebogenmethodisches Muster am Schieberegler (Tabelle 20 und Abbildung 20): Exakt `r RPT$pct_focal_obs` % aller Befragten wählten einen der fünf Viertel-Ankerwerte (`0, 25, 50, 75, 100 %`) – weit mehr als die unter Gleichverteilung erwarteten `r RPT$pct_focal_theo` % (Binomialtest: $p$ `r RPT$binom_focal_p`). Da beide Versuchsgruppen diese runden Ankerpunkte jedoch ähnlich häufig nutzten (Fisher-Test: $p$ `r RPT$focal_grp_p`), entstand daraus keine systematische Verzerrung für unseren Gruppenvergleich.
+Deutlich zeigte sich hingegen ein fragebogenmethodisches Muster am Schieberegler (Tabelle 20 und Abbildung 23): Exakt `r RPT$pct_focal_obs` % aller Befragten wählten einen der fünf Viertel-Ankerwerte (`0, 25, 50, 75, 100 %`) – weit mehr als die unter Gleichverteilung erwarteten `r RPT$pct_focal_theo` % (Binomialtest: $p$ `r RPT$binom_focal_p`). Da beide Versuchsgruppen diese runden Ankerpunkte jedoch ähnlich häufig nutzten (Fisher-Test: $p$ `r RPT$focal_grp_p`), entstand daraus keine systematische Verzerrung für unseren Gruppenvergleich.
 
 ## Regressions- und Moderationsanalysen
 
 Die einfache lineare Regression (Modell 1; `r RPT$mod1_f`, $R^2 = `r RPT$mod1_r2`$; Tabellen 21 und 11) spiegelte erwartungsgemäss genau die Mittelwertdifferenz von $b = `r RPT$diff_m`$ Prozentpunkten wider. `r RPT$mod2_stability`: Im multiplen Modell 2 (`r RPT$mod2_f`, $R^2 = `r RPT$mod2_r2`$, korrigiertes $R^2 = `r RPT$mod2_adj_r2`$) lag der adjustierte Effekt des Reim-Schilds bei $b = `r RPT$mod2_b_grp`$ Prozentpunkten ($SE = `r RPT$mod2_se_grp`$, 95-%-KI `r RPT$mod2_ci_grp`, $p$ `r RPT$mod2_p_grp`). Weder Multikollinearität (maximaler $\text{VIF} = `r RPT$mod2_vif_max`$) noch einzelne einflussreiche Ausreisser (maximale Cook's Distanz $D = `r RPT$mod2_cooks_max` < 1.0$) beeinträchtigten die Schätzung.
 
-Im explorativen Moderationsmodell (Modell 3; $R^2 = `r RPT$mod3_r2`$; Tabelle 23 und Abbildung 21) prüften wir, ob sich der Gruppeneffekt nach Immatrikulationsstatus unterscheidet. Der Interaktionsterm `Gruppe × Hochschulimmatrikulation` betrug $b = `r RPT$mod3_b_inter`$ Prozentpunkte ($p$ `r RPT$mod3_p_inter`) und `r RPT$mod3_inter_txt`.
+Im explorativen Moderationsmodell (Modell 3; $R^2 = `r RPT$mod3_r2`$; Tabelle 23 und Abbildung 24) prüften wir, ob sich der Gruppeneffekt nach Immatrikulationsstatus unterscheidet. Der Interaktionsterm `Gruppe × Hochschulimmatrikulation` betrug $b = `r RPT$mod3_b_inter`$ Prozentpunkte ($p$ `r RPT$mod3_p_inter`) und `r RPT$mod3_inter_txt`.
 
 ## ANCOVA und robuste Verfahren (explorativ)
 
-Der Gesamteffekt der Bedingung ist in der ANCOVA mit Alter, Ausbildungsgrad und Geschlecht `r sigw(EXT$p_group)` (partielles $\eta^2$ = `r f2(EXT$eta, 3)`, $p$ `r fmt_p(EXT$p_group)`; HC3-robust: $p$ `r fmt_p(EXT$p_group_hc)`). Der adjustierte Unterschied für Gruppe 2 vs. Kontrolle beträgt `r fsg(EXT$d2_adj)` Prozentpunkte (Holm-$p$ `r fmt_p(EXT$d2_p)`), für Gruppe 6 vs. Kontrolle `r fsg(EXT$d6_adj)` Prozentpunkte (Holm-$p$ `r fmt_p(EXT$d6_p)`) und für Gruppe 6 vs. Gruppe 2 `r fsg(EXT$d62_adj)` Prozentpunkte (Holm-$p$ `r fmt_p(EXT$d62_p)`; Tabelle 25 bis 28, Abbildung 22). Die Chance auf eine Antwort über `0 %` ist in Gruppe 2 gegenüber der Kontrolle um den Faktor `r f2(EXT$or2)` verändert (Wald-$p$ `r fmt_p(EXT$or2_p)`; Tabelle 29, Abbildung 23). Median-Regression und Permutationstest sind in Tabelle 31, die Robustheitsübersicht in Tabelle 32 und Abbildung 24 zusammengefasst. Diese Analysen sind explorativ.
+Der Gesamteffekt der Bedingung ist in der ANCOVA mit Alter, Ausbildungsgrad und Geschlecht `r sigw(EXT$p_group)` (partielles $\eta^2$ = `r f2(EXT$eta, 3)`, $p$ `r fmt_p(EXT$p_group)`; HC3-robust: $p$ `r fmt_p(EXT$p_group_hc)`). Der adjustierte Unterschied für Gruppe 2 vs. Kontrolle beträgt `r fsg(EXT$d2_adj)` Prozentpunkte (Holm-$p$ `r fmt_p(EXT$d2_p)`), für Gruppe 6 vs. Kontrolle `r fsg(EXT$d6_adj)` Prozentpunkte (Holm-$p$ `r fmt_p(EXT$d6_p)`) und für Gruppe 6 vs. Gruppe 2 `r fsg(EXT$d62_adj)` Prozentpunkte (Holm-$p$ `r fmt_p(EXT$d62_p)`; Tabelle 25 bis 28, Abbildung 26). Die Chance auf eine Antwort über `0 %` ist in Gruppe 2 gegenüber der Kontrolle um den Faktor `r f2(EXT$or2)` verändert (Wald-$p$ `r fmt_p(EXT$or2_p)`; Tabelle 29, Abbildung 27). Median-Regression und Permutationstest sind in Tabelle 31, die Robustheitsübersicht in Tabelle 32 und Abbildung 28 zusammengefasst. Diese Analysen sind explorativ.
 
 # Diskussion
 
 `r RPT$disc_summary` Diese Aussage gilt für den a priori geplanten Vergleich von Kontrolle und Chili-Food-Gruppe 2 (Bereich A). Die Interpretation als Reim-Effekt setzt voraus, dass Gruppe 2 gemäss Stimulusmaterial die Reimvariante darstellt; der Wortlaut stammt aus der Projektdokumentation und nicht aus dem Codebuch.
 
-**Anthropomorphismus (Gruppe 6) und gemeinsamer Vergleich.** Für Gruppe 6 liegt die mittlere Kaufwahrscheinlichkeit `r RPT_B$dir` als in der Kontrolle (Differenz $`r RPT_B$diff`$ Prozentpunkte, 95-%-KI `r RPT_B$diff_ci`, Cohen's $d = `r RPT_B$d`$). Bei der zweiseitigen Prüfung `r RPT_B$decision`. Da Art und Stimulus des Nudges nicht dokumentiert sind, bleibt diese Auswertung explorativ und liefert keine Aussage darüber, weshalb ein Effekt auftrat oder ausblieb. `r RPT_C$direct_txt` Die beiden Vergleiche teilen sich dieselbe Kontrollgruppe und sind daher nicht unabhängig; zufällige Abweichungen der Kontrollgruppe wirken sich auf beide Differenzen in gleicher Richtung aus. Ein Unterschied zwischen den Nudges darf nur über den ausdrücklich berechneten Kontrast (Tabelle 13, Abbildung 12) und nicht über den Vergleich der einzelnen Signifikanzen beurteilt werden.
+**Anthropomorphismus (Gruppe 6) und gemeinsamer Vergleich.** Für Gruppe 6 liegt die mittlere Kaufwahrscheinlichkeit `r RPT_B$dir` als in der Kontrolle (Differenz $`r RPT_B$diff`$ Prozentpunkte, 95-%-KI `r RPT_B$diff_ci`, Cohen's $d = `r RPT_B$d`$). Bei der zweiseitigen Prüfung `r RPT_B$decision`. Da Art und Stimulus des Nudges nicht dokumentiert sind, bleibt diese Auswertung explorativ und liefert keine Aussage darüber, weshalb ein Effekt auftrat oder ausblieb. `r RPT_C$direct_txt` Die beiden Vergleiche teilen sich dieselbe Kontrollgruppe und sind daher nicht unabhängig; zufällige Abweichungen der Kontrollgruppe wirken sich auf beide Differenzen in gleicher Richtung aus. Ein Unterschied zwischen den Nudges darf nur über den ausdrücklich berechneten Kontrast (Tabelle 13, Abbildung 13) und nicht über den Vergleich der einzelnen Signifikanzen beurteilt werden.
 
 **Sensitivitätsanalyse ohne `0 %`-Antworten.** Der Ausschluss entfernte `r RPT_S$n_zero` von `r RPT_S$n_regular` Personen (`r RPT_S$pct_zero` %). `r RPT_S$zero_share_eval` Ein `0 %`-Wert beweist keine grundsätzliche Ablehnung des Automaten; er kann auch eine echte Reaktion auf den Nudge oder ein Antwortstil sein. Weil der Ausschluss anhand der *nach* der Intervention gemessenen Antwort erfolgt, kann er die durch die Randomisierung hergestellte Vergleichbarkeit der Gruppen aufheben, und der verbleibende Gruppenunterschied ist nicht mehr als kausaler Effekt des Nudges auf die Gesamtpopulation interpretierbar. Unterschiede zwischen Haupt- und Sensitivitätsanalyse (Tabelle 15) sind deshalb kein Beleg dafür, dass eine der beiden Analysen die «richtigere» ist: Die Hauptanalyse bleibt die Referenz, die Sensitivitätsanalyse zeigt, wie stark die Befunde von der Teilgruppe der `0 %`-Antworten abhängen. Mit den verkleinerten Gruppen ist zudem die Teststärke geringer.
 
