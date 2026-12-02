@@ -32,8 +32,7 @@ SETTINGS <- list(
   # 1. Input & Timestamped Output Paths
   # ----------------------------------------------------------------------------
   paths = list(
-    # TODO: Point `input_file` to the final Unipark CSV export once available
-    input_file    = "input/synthetic_unipark_data.csv",
+    input_file    = "input/FinaleDatenZurAuswertung.csv",
     document_name = DOC_BASENAME,
     timezone      = "Europe/Zurich",
     run_timestamp = RUN_TIMESTAMP,
@@ -52,22 +51,24 @@ SETTINGS <- list(
   # ----------------------------------------------------------------------------
   # 2. Unipark system missing codes
   # ----------------------------------------------------------------------------
-  missing_codes = c(-77L, -66L, -99L, -88L),
+  missing_codes = c(-1L, -77L, -66L, -99L, -88L),
 
   # ----------------------------------------------------------------------------
   # 3. Variable mapping (Internal Name -> Raw Unipark Column Name)
   # ----------------------------------------------------------------------------
   vars = list(
-    id            = "lfdn",     # Unipark running participant ID
-    dispcode      = "dispcode", # Unipark disposition / completion code
-    duration      = "duration", # Completion duration in seconds
-    group         = "c_0002",   # CONFIRMED: 1 = Control (no rhyme), 2 = Rhyme
-    purchase_prob = "v_0001",   # TODO: DV slider (0-100 % purchase probability)
-    age           = "v_0002",   # TODO: Open numeric input for Age (in years)
-    education     = "v_0003",   # TODO: Ordinal radio button: Highest education
-    income        = "v_0004",   # TODO: Ordinal radio button: Monthly income
-    psych_student = "v_0005",   # TODO: Nominal radio button: Psychology student?
-    gender        = "v_0006"    # TODO: Nominal radio button: Gender (or NULL)
+    id                    = "lfdn",
+    dispcode              = "dispcode",
+    duration              = "duration",
+    group                 = "c_0002",
+    purchase_prob_control = "v_99",
+    purchase_prob_group2  = "v_100",
+    purchase_prob_group6  = "v_101",   # Codebook: "Chili Food Gruppe 6" (SR-Gruppe-6)
+    age                   = "dupl1_Alter",
+    education             = "dupl1_Bildung",
+    income                = "dupl1_Einkommen",
+    university_enrollment = "v_immatrik",
+    gender                = "dupl1_Geschlecht"
   ),
 
   # ----------------------------------------------------------------------------
@@ -77,27 +78,42 @@ SETTINGS <- list(
     completed_dispcodes = c(31L, 32L),
     group_levels = c(
       "1" = "Kontrollgruppe (ohne Reim)",
-      "2" = "Experimentalgruppe (mit Reim)"
+      "2" = "Experimentalgruppe (mit Reim; Gruppe 2)",
+      "3" = "Anderer Nudge (Gruppe 6)"
     ),
+    # Short axis labels for joint three-group figures
+    group_short_labels = c(
+      "1" = "Kontrolle",
+      "2" = "Gruppe 2
+(Rhyme-as-Reason)",
+      "3" = "Gruppe 6
+(anderer Nudge)"
+    ),
+    # Group codes (`c_0002`): reference, Rhyme-as-Reason arm, other-nudge arm
+    code_control = "1",
+    code_group2  = "2",
+    code_group6  = "3",
     slider_offset = 0,
     slider_min    = 0,
     slider_max    = 100,
     education_levels = c(
-      "1" = "Obligatorische Schule",
-      "2" = "Berufslehre / EFZ",
-      "3" = "Gymnasiale / Berufsmaturität",
-      "4" = "Höhere Berufsbildung (HF / Diplom)",
-      "5" = "Hochschulabschluss (FH / Universität)"
+      "1" = "Keine abgeschlossene Ausbildung",
+      "2" = "Obligatorische Schule",
+      "3" = "Berufliche Grundbildung",
+      "4" = "Allgemeinbildende Schule",
+      "5" = "Höhere Berufsbildung",
+      "6" = "Hochschulabschluss"
     ),
+    education_nonordinal_codes = c(7L, 8L),
     income_levels = c(
       "1" = "Unter CHF 2'000",
       "2" = "CHF 2'000 bis 3'999",
       "3" = "CHF 4'000 bis 5'999",
-      "4" = "CHF 6'000 bis 7'999",
-      "5" = "CHF 8'000 und mehr"
+      "4" = "CHF 6'000 bis 8'000",
+      "5" = "Über CHF 8'000"
     ),
-    income_prefer_not_to_say_codes = c(6L),
-    psych_student_levels = c(
+    income_prefer_not_to_say_codes = c(7L),
+    university_enrollment_levels = c(
       "1" = "Ja",
       "2" = "Nein"
     ),
@@ -123,7 +139,7 @@ SETTINGS <- list(
     min_duration_sec        = 45,
     filter_slow_outliers    = TRUE,
     max_duration_sec        = 3600,
-    exclude_psych_students  = FALSE
+    exclude_enrolled_students = FALSE
   ),
 
   # ----------------------------------------------------------------------------
@@ -132,6 +148,7 @@ SETTINGS <- list(
   design = list(
     col_control      = "#2B5C8F",
     col_experimental = "#D9483B",
+    col_group6       = "#E09F3E",
     col_sub_no       = "#0F766E",
     col_sub_yes      = "#7E22CE",
     col_neutral      = "#5C677D",
@@ -150,6 +167,16 @@ SETTINGS <- list(
     bootstrap_iter = 2000L,
     sesoi_points   = 5.0,
     seed           = 2026102L
+  ),
+
+  # ----------------------------------------------------------------------------
+  # 8. Exploratory sensitivity analysis without valid 0-% answers
+  # ----------------------------------------------------------------------------
+  # Rule: exclude persons whose outcome of the ASSIGNED condition equals
+  # `zero_value` (after regular cleaning). The main analysis keeps them.
+  sensitivity = list(
+    run_zero_exclusion = TRUE,
+    zero_value         = 0
   )
 )
 
