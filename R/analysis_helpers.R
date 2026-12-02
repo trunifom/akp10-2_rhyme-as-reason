@@ -330,3 +330,85 @@ diagnose_groups <- function(df, slider_min = 0, slider_max = 100) {
   }, error = function(e) list(f = NA_real_, df1 = NA_integer_, df2 = NA_integer_, p = NA_real_))
   list(per_group = per_group, levene = levene)
 }
+
+# ------------------------------------------------------------------------------
+# 6. Extended analyses (ANCOVA / regression / robustness)
+# ------------------------------------------------------------------------------
+# Collapse the sparse gender categories ("Divers", "Keine Angabe") into one level
+# so that regression cells are not (almost) empty. NA stays NA.
+collapse_gender <- function(g, keep = c("Weiblich", "Männlich"), other = "Divers / keine Angabe") {
+  chr <- as.character(g)
+  out <- ifelse(is.na(chr), NA_character_, ifelse(chr %in% keep, chr, other))
+  lv  <- c(keep, other)
+  lv  <- lv[lv %in% out]
+  factor(out, levels = lv)
+}
+
+# Covariate-adjusted ("marginal") group means and pairwise contrasts of a linear
+# model by standardisation: for every group level all observations of the model
+# frame are set to that level and the mean design row is used. With `vcov_mat`
+# (e.g. HC3) the standard errors are heteroscedasticity-robust. t-based CIs use
+# the residual df; contrast p-values are Holm-adjusted over all listed pairs.
+adjusted_means <- function(model, pairs, group_col = "group", vcov_mat = NULL,
+                           adjust = "holm", level = 0.95) {
+  mf  <- stats::model.frame(model)
+  tt  <- stats::delete.response(stats::terms(model))
+  b   <- stats::coef(model)
+  V   <- if (is.null(vcov_mat)) stats::vcov(model) else vcov_mat
+  dfr <- stats::df.residual(model)
+  lv  <- levels(mf[[group_col]])
+  xbar <- lapply(lv, function(l) {
+    nd <- mf
+    nd[[group_col]] <- factor(l, levels = lv)
+    X <- stats::model.matrix(tt, stats::model.frame(tt, nd, xlev = model$xlevels),
+                             contrasts.arg = model$contrasts)
+    colMeans(X)
+  })
+  names(xbar) <- lv
+  tq <- stats::qt(1 - (1 - level) / 2, dfr)
+  est_se <- function(x) {
+    est <- sum(x * b[names(x)])
+    se  <- sqrt(as.numeric(t(x) %*% V[names(x), names(x)] %*% x))
+    c(est, se)
+  }
+  means <- do.call(rbind, lapply(lv, function(l) {
+    r <- est_se(xbar[[l]])
+    tibble::tibble(group = l, adj_mean = r[1], se = r[2], ci_low = r[1] - tq * r[2], ci_high = r[1] + tq * r[2])
+  }))
+  contr <- do.call(rbind, lapply(pairs, function(pr) {
+    r  <- est_se(xbar[[pr$trt]] - xbar[[pr$ref]])
+    tv <- r[1] / r[2]
+    tibble::tibble(contrast = pr$label, type = pr$type, diff = r[1], se = r[2],
+                   ci_low = r[1] - tq * r[2], ci_high = r[1] + tq * r[2],
+                   t = tv, df = dfr, p_raw = 2 * stats::pt(-abs(tv), dfr))
+  }))
+  contr$p_adj <- stats::p.adjust(contr$p_raw, method = adjust)
+  list(means = means, contrasts = contr)
+}
+
+# Two-sided permutation test for a difference in means (trt - ref)
+perm_test_means <- function(x_ref, x_trt, B = 10000L, seed = 1L) {
+  x_ref <- x_ref[!is.na(x_ref)]; x_trt <- x_trt[!is.na(x_trt)]
+  if (length(x_ref) < 2L || length(x_trt) < 2L) return(list(diff = NA_real_, p = NA_real_))
+  obs <- mean(x_trt) - mean(x_ref)
+  all <- c(x_ref, x_trt); n_t <- length(x_trt)
+  set.seed(seed)
+  perm <- replicate(B, { i <- sample.int(length(all), n_t); mean(all[i]) - mean(all[-i]) })
+  list(diff = obs, p = (1 + sum(abs(perm) >= abs(obs) - 1e-12)) / (B + 1))
+}
+
+# Wald contrasts (trt - ref) between group coefficients of a glm/lm: returns
+# estimate, SE and z-based CI on the model scale (log-odds for logistic models).
+wald_group_contrasts <- function(model, pairs, group_col = "group", level = 0.95) {
+  b <- stats::coef(model); V <- stats::vcov(model)
+  zq <- stats::qnorm(1 - (1 - level) / 2)
+  nm <- function(l) paste0(group_col, l)
+  do.call(rbind, lapply(pairs, function(pr) {
+    w <- setNames(rep(0, length(b)), names(b))
+    if (pr$trt %in% levels(stats::model.frame(model)[[group_col]])[-1]) w[nm(pr$trt)] <- 1
+    if (pr$ref %in% levels(stats::model.frame(model)[[group_col]])[-1]) w[nm(pr$ref)] <- -1
+    est <- sum(w * b); se <- sqrt(as.numeric(t(w) %*% V %*% w))
+    tibble::tibble(contrast = pr$label, est = est, se = se, lo = est - zq * se, hi = est + zq * se,
+                   p = 2 * stats::pnorm(-abs(est / se)))
+  }))
+}

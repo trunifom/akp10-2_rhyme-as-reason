@@ -3551,6 +3551,645 @@ p_forest_both
 ```
 :::
 
+## Deskriptive Statistik der Gesamtstichprobe
+
+Dieser Abschnitt beschreibt die gemeinsam bereinigte Gesamtstichprobe aller drei Bedingungen (Kontrolle, Gruppe 2, Gruppe 6; Kontrolle nur einmal gezählt). Tabelle 24 stellt die Stichprobenmerkmale je Bedingung dar und ergänzt einen $p$-Wert für den Gruppenunterschied (Kruskal-Wallis-Test für Alter und Bearbeitungsdauer, exakter bzw. simulierter Fisher-Test für kategoriale Merkmale; ohne Adjustierung, rein deskriptiv zur Beurteilung der Randomisierung). Tabelle 25 beschreibt die Verteilung der Kaufwahrscheinlichkeit; die Abbildungen 15 bis 18 zeigen Alters-, Soziodemografie-, Bearbeitungsdauer- und Antwortverteilung.
+
+```{r}
+#| label: descriptives-total-sample
+
+# ==============================================================================
+# 1. Sample characteristics table by condition (APA-style "Table 1")
+# ==============================================================================
+df_s <- df_clean_all |>
+  dplyr::mutate(gender3 = collapse_gender(gender))
+grp_lv   <- levels(df_s$group)
+grp_hdr  <- sprintf("%s (n = %d)", c("Kontrolle", "Gruppe 2", "Gruppe 6"), as.integer(table(df_s$group)))
+all_hdr  <- sprintf("Gesamt (N = %d)", nrow(df_s))
+
+fish_p <- function(var) {
+  tb <- table(df_s$group, df_s[[var]])
+  if (nrow(tb) < 2L || ncol(tb) < 2L) return(NA_real_)
+  set.seed(SETTINGS$stats$seed)
+  tryCatch(stats::fisher.test(tb, simulate.p.value = TRUE, B = 10000)$p.value, error = function(e) NA_real_)
+}
+cont_rows <- function(var, label, digits = 1) {
+  kw <- tryCatch(stats::kruskal.test(df_s[[var]] ~ df_s$group)$p.value, error = function(e) NA_real_)
+  cell <- function(x) sprintf("%s (%s)", f2(mean(x, na.rm = TRUE), digits), f2(stats::sd(x, na.rm = TRUE), digits))
+  rng  <- function(x) sprintf("%s (%s–%s)", f2(stats::median(x, na.rm = TRUE), digits),
+                              f2(min(x, na.rm = TRUE), 0), f2(max(x, na.rm = TRUE), 0))
+  tibble::tibble(
+    Merkmal = c(label, label),
+    Ausprägung = c("M (SD)", "Mdn (Min–Max)"),
+    Gesamt = c(cell(df_s[[var]]), rng(df_s[[var]])),
+    g1 = c(cell(df_s[[var]][df_s$group == grp_lv[1]]), rng(df_s[[var]][df_s$group == grp_lv[1]])),
+    g2 = c(cell(df_s[[var]][df_s$group == grp_lv[2]]), rng(df_s[[var]][df_s$group == grp_lv[2]])),
+    g3 = c(cell(df_s[[var]][df_s$group == grp_lv[3]]), rng(df_s[[var]][df_s$group == grp_lv[3]])),
+    p  = c(fpc(kw), "")
+  )
+}
+cat_rows <- function(var, label) {
+  x   <- df_s[[var]]
+  cats <- c(levels(x), "Keine Angabe / fehlend")
+  chr <- ifelse(is.na(x), "Keine Angabe / fehlend", as.character(x))
+  cats <- cats[cats %in% chr]
+  p_val <- fish_p(var)
+  rows <- lapply(seq_along(cats), function(i) {
+    cnt <- function(mask) { n <- sum(chr[mask] == cats[i]); sprintf("%d (%.1f %%)", n, 100 * n / max(sum(mask), 1)) }
+    tibble::tibble(Merkmal = if (i == 1) label else "", Ausprägung = cats[i],
+                   Gesamt = cnt(rep(TRUE, length(chr))),
+                   g1 = cnt(df_s$group == grp_lv[1]), g2 = cnt(df_s$group == grp_lv[2]), g3 = cnt(df_s$group == grp_lv[3]),
+                   p = if (i == 1) fpc(p_val) else "")
+  })
+  dplyr::bind_rows(rows)
+}
+sample_table <- dplyr::bind_rows(
+  cont_rows("age", "Alter (Jahre)"),
+  cat_rows("gender3", "Geschlecht"),
+  cat_rows("education", "Höchster Ausbildungsgrad"),
+  cat_rows("income", "Monatliches Einkommen"),
+  cat_rows("university_enrollment", "Hochschulimmatrikulation"),
+  cont_rows("duration", "Bearbeitungsdauer (Sek.)", 0)
+)
+names(sample_table) <- c("Merkmal", "Ausprägung", all_hdr, grp_hdr, "p")
+csv_sample <- save_table_csv(sample_table, "tab24_stichprobenmerkmale_nach_bedingung")
+
+# ==============================================================================
+# 2. Distribution of the outcome per condition
+# ==============================================================================
+q25 <- function(x) stats::quantile(x, 0.25, names = FALSE)
+q75 <- function(x) stats::quantile(x, 0.75, names = FALSE)
+av_desc_table <- df_s |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    n = dplyr::n(), M = mean(purchase_prob), SD = stats::sd(purchase_prob),
+    Mdn = stats::median(purchase_prob), Q1 = q25(purchase_prob), Q3 = q75(purchase_prob),
+    Min = min(purchase_prob), Max = max(purchase_prob),
+    Schiefe = e1071::skewness(purchase_prob, type = 2),
+    pct0 = 100 * mean(purchase_prob == 0), pct100 = 100 * mean(purchase_prob == 100),
+    pct_le10 = 100 * mean(purchase_prob <= 10), pct_gt50 = 100 * mean(purchase_prob > 50),
+    .groups = "drop"
+  ) |>
+  dplyr::transmute(
+    Bedingung = as.character(group), n = n, M = f2(M), SD = f2(SD), Mdn = f2(Mdn, 1),
+    `Q1–Q3` = paste0(f2(Q1, 1), "–", f2(Q3, 1)), `Min–Max` = paste0(f2(Min, 0), "–", f2(Max, 0)),
+    Schiefe = f2(Schiefe), `0 % (%)` = f2(pct0, 1), `100 % (%)` = f2(pct100, 1),
+    `≤ 10 % (%)` = f2(pct_le10, 1), `> 50 % (%)` = f2(pct_gt50, 1)
+  )
+csv_av_desc <- save_table_csv(av_desc_table, "tab25_verteilung_kaufwahrscheinlichkeit")
+
+# ==============================================================================
+# 3. Figures 15-18
+# ==============================================================================
+short_g <- function(lv) SETTINGS$coding$group_short_labels[match(lv, SETTINGS$coding$group_levels)]
+gl_lab  <- setNames(sprintf("%s (n = %d)", gsub("\n", " ", short_g(grp_lv)), as.integer(table(df_s$group))), grp_lv)
+
+age_med <- df_s |> dplyr::group_by(group) |> dplyr::summarise(med = stats::median(age, na.rm = TRUE), .groups = "drop")
+p_age <- ggplot(df_s, aes(x = age, fill = group, color = group)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 3, boundary = 0, alpha = 0.30, linewidth = 0.3) +
+  geom_density(alpha = 0.15, linewidth = 1.0, adjust = 1.2) +
+  geom_vline(data = age_med, aes(xintercept = med, color = group), linetype = "dashed", linewidth = 0.9, show.legend = FALSE) +
+  facet_wrap(~ group, ncol = 1, labeller = labeller(group = gl_lab)) +
+  scale_fill_manual(values = GROUP_PALETTE) + scale_color_manual(values = GROUP_PALETTE) +
+  labs(title = "Abbildung 15: Altersverteilung der Stichprobe je Bedingung",
+       subtitle = sprintf("Gesamt: M = %.1f, SD = %.1f, Mdn = %.0f Jahre (Spannweite %.0f–%.0f)",
+                          mean(df_s$age, na.rm = TRUE), stats::sd(df_s$age, na.rm = TRUE),
+                          stats::median(df_s$age, na.rm = TRUE), min(df_s$age, na.rm = TRUE), max(df_s$age, na.rm = TRUE)),
+       x = "Alter (Jahre)", y = "Relative Dichte",
+       caption = "Anmerkung. Histogramm (Klassenbreite 3 Jahre) und Kerndichte; gestrichelte Linie = Median.") +
+  theme(legend.position = "none")
+png_age <- save_pub_plot(p_age, "abb15_alter_verteilung", width = 8.2, height = 6.0)
+
+stack_plot <- function(var, ttl, pal = NULL) {
+  d <- df_s |>
+    dplyr::mutate(cat = forcats::fct_na_value_to_level(factor(.data[[var]]), "Keine Angabe / fehlend")) |>
+    dplyr::count(group, cat) |>
+    dplyr::group_by(group) |>
+    dplyr::mutate(pct = 100 * n / sum(n)) |>
+    dplyr::ungroup()
+  ggplot(d, aes(x = group, y = pct, fill = cat)) +
+    geom_col(width = 0.72, color = "white", linewidth = 0.3) +
+    geom_text(aes(label = ifelse(pct >= 7, sprintf("%.0f", pct), "")), position = position_stack(vjust = 0.5), size = 2.8, color = "#0F172A") +
+    scale_x_discrete(labels = c("Kontrolle", "Gruppe 2", "Gruppe 6")) +
+    scale_y_continuous(labels = function(x) paste0(x, " %")) +
+    scale_fill_brewer(palette = "Set2") +
+    guides(fill = guide_legend(ncol = 1)) +
+    labs(title = ttl, x = NULL, y = NULL, fill = NULL) +
+    theme(axis.text.x = element_text(size = 9), legend.position = "right",
+          legend.text = element_text(size = 7.5), legend.key.size = grid::unit(0.4, "cm"),
+          plot.title = element_text(size = 10))
+}
+p_soc <- (stack_plot("gender3", "Geschlecht") | stack_plot("education", "Ausbildungsgrad")) /
+         (stack_plot("income", "Monatliches Einkommen") | stack_plot("university_enrollment", "Hochschulimmatrikulation")) +
+  patchwork::plot_annotation(
+    title = "Abbildung 16: Soziodemografie der Stichprobe je Bedingung (Spaltenprozente)",
+    caption = "Anmerkung. Werte in Prozent je Bedingung; Segmente < 7 % ohne Beschriftung. Geschlecht: Divers/keine Angabe zusammengefasst.",
+    theme = theme(plot.title = element_text(face = "bold", size = 12), plot.caption = element_text(size = 8.5, hjust = 0)))
+png_soc <- save_pub_plot(p_soc, "abb16_soziodemografie_je_bedingung", width = 10.0, height = 7.4)
+
+p_dur <- ggplot(df_s, aes(x = group, y = duration, fill = group, color = group)) +
+  geom_boxplot(width = 0.5, alpha = 0.35, outlier.shape = NA, color = "#1E293B") +
+  geom_jitter(width = 0.12, alpha = 0.5, size = 1.8) +
+  scale_y_log10(breaks = c(60, 120, 180, 300, 600, 1200)) +
+  scale_x_discrete(labels = setNames(gsub("\n", " ", short_g(grp_lv)), grp_lv)) +
+  scale_fill_manual(values = GROUP_PALETTE) + scale_color_manual(values = GROUP_PALETTE) +
+  labs(title = "Abbildung 17: Bearbeitungsdauer je Bedingung (logarithmische Skala)",
+       subtitle = sprintf("Gesamt: Mdn = %.0f Sek. (IQR = %.0f); Kruskal-Wallis p %s",
+                          stats::median(df_s$duration), stats::IQR(df_s$duration),
+                          fmt_p(stats::kruskal.test(duration ~ group, data = df_s)$p.value)),
+       x = NULL, y = "Dauer (Sek., log)", caption = "Anmerkung. Nach Anwendung der Speeder- und Langzeitfilter.") +
+  theme(legend.position = "none")
+png_dur <- save_pub_plot(p_dur, "abb17_bearbeitungsdauer", width = 8.2, height = 5.0)
+
+p_av_hist <- ggplot(df_s |> dplyr::mutate(zero = ifelse(purchase_prob == 0, "Exakt 0 %", "Über 0 %")),
+                    aes(x = purchase_prob, fill = zero)) +
+  geom_histogram(binwidth = 5, boundary = 0, closed = "left", color = "white", linewidth = 0.2) +
+  facet_wrap(~ group, ncol = 1, labeller = labeller(group = gl_lab)) +
+  scale_fill_manual(values = c("Exakt 0 %" = SETTINGS$design$col_excluded, "Über 0 %" = SETTINGS$design$col_neutral)) +
+  scale_x_continuous(breaks = seq(0, 100, 10)) +
+  labs(title = "Abbildung 18: Verteilung der Kaufwahrscheinlichkeit je Bedingung",
+       subtitle = "Histogramm (Klassenbreite 5 %-Punkte); exakte 0-%-Antworten farblich hervorgehoben",
+       x = "Kaufwahrscheinlichkeit (%)", y = "Anzahl Personen", fill = NULL,
+       caption = "Anmerkung. Die erste Klasse [0, 5) enthält neben den exakten 0-%-Antworten (rot) auch Werte bis 4 %.")
+png_av_hist <- save_pub_plot(p_av_hist, "abb18_verteilung_kaufwahrscheinlichkeit", width = 8.2, height = 6.2)
+
+log_step(
+  "3.13 Deskriptive Statistik der Gesamtstichprobe",
+  c(
+    sprintf("N = %d (%s)", nrow(df_s), paste(grp_hdr, collapse = " | ")),
+    sprintf("Alter: M = %.1f (SD = %.1f); Geschlecht: %s", mean(df_s$age, na.rm = TRUE), stats::sd(df_s$age, na.rm = TRUE),
+            paste(sprintf("%s %d", levels(df_s$gender3), as.integer(table(df_s$gender3))), collapse = ", ")),
+    sprintf("Exportiert: %s, %s, Abbildungen 15-18", basename(csv_sample), basename(csv_av_desc))
+  )
+)
+
+render_apa_table(
+  sample_table,
+  caption  = "Tabelle 24: Stichprobenmerkmale der Gesamtstichprobe nach Bedingung",
+  note     = "Spaltenprozente. p = Gruppenunterschied über alle drei Bedingungen (Kruskal-Wallis bzw. Fisher-Test mit simulierter p-Wertberechnung; unadjustiert). Fehlende Werte umfassen Unipark-Missing-Codes, «Keine Angabe» sowie nicht ordinal interpretierbare Bildungscodes (7/8).",
+  page_len = 12, filter_pos = "none"
+)
+```
+
+```{r}
+#| label: descriptives-av-table-display
+#| echo: false
+render_apa_table(
+  av_desc_table,
+  caption  = "Tabelle 25: Verteilungskennwerte der Kaufwahrscheinlichkeit (%) je Bedingung",
+  note     = "M = Mittelwert; SD = Standardabweichung; Mdn = Median; Q1–Q3 = Quartile; Schiefe = Schiefe (Typ 2); die letzten vier Spalten geben Anteile der Antworten in Prozent an.",
+  page_len = 5
+)
+```
+
+::: {.content-visible when-format="html"}
+::: {.panel-tabset}
+#### Altersverteilung (Abb. 15)
+```{r}
+#| label: desc-age-html
+#| echo: false
+p_age
+```
+
+#### Soziodemografie (Abb. 16)
+```{r}
+#| label: desc-soc-html
+#| echo: false
+p_soc
+```
+
+#### Bearbeitungsdauer (Abb. 17)
+```{r}
+#| label: desc-dur-html
+#| echo: false
+p_dur
+```
+
+#### Antwortverteilung (Abb. 18)
+```{r}
+#| label: desc-avhist-html
+#| echo: false
+p_av_hist
+```
+:::
+:::
+
+::: {.content-visible when-format="pdf"}
+```{r}
+#| label: desc-plots-pdf
+#| echo: false
+#| fig-width: 8.2
+#| fig-height: 6.0
+p_age
+p_soc
+p_dur
+p_av_hist
+```
+:::
+
+## Erweiterte Analysen (explorativ): ANCOVA, Regression und alternative Verfahren
+
+Zusätzlich zu den $t$-Tests prüfen wir, wie robust die Befunde gegenüber anderen Modellannahmen sind. Alle Verfahren in diesem Abschnitt sind **explorativ bzw. Robustheitsanalysen**; die Hauptfrage (Gruppe 2 vs. Kontrolle) bleibt der a priori geplante Welch-Test aus Bereich A. Berücksichtigt werden die drei Bedingungen gemeinsam (Kontrolle nur einmal gezählt) und die Kovariaten **Alter, Ausbildungsgrad** (ordinal, als Rangstufe 1–6) und **Geschlecht** (Weiblich vs. Männlich; die wenigen Personen mit «Divers / keine Angabe» sind für die Modelle zu selten und werden dort ausgeschlossen, in der deskriptiven Statistik aber ausgewiesen). Das Einkommen wird wegen vieler «Keine Angabe»-Antworten nicht einbezogen. Es gehen nur Personen mit vollständigen Kovariaten in die Modelle ein.
+
+1. **ANCOVA (Typ-II-Quadratsummen)** mit Welch-ähnlich robusten Standardfehlern (HC3), partiellem $\eta^2$ mit Konfidenzintervall, kovariatenadjustierten Mittelwerten und Holm-adjustierten paarweisen Kontrasten. Die Annahme homogener Regressionssteigungen wird über Interaktionen Gruppe × Kovariate geprüft (zugleich explorative Moderationstests).
+2. **Zwei-Komponenten-Analyse der `0 %`-Antworten:** Statt Personen mit `0 %` nachträglich auszuschliessen (Sensitivitätsanalyse), modellieren wir erstens die Wahrscheinlichkeit einer Antwort über `0 %` (logistische Regression, alle Personen) und zweitens die Höhe der Antwort bei Antworten über `0 %` (lineares Modell). Der zweite Teil bedingt auf eine Post-Treatment-Grösse und ist deshalb nur deskriptiv-explorativ zu lesen.
+3. **Robuste Verfahren:** Median-Regression (Quantilregression, $\tau = .50$; robust gegenüber Schiefe und Ausreissern) sowie ein Permutationstest für Mittelwertdifferenzen (10 000 Permutationen), der keine Verteilungsannahme trifft.
+
+```{r}
+#| label: extended-ancova
+
+# ==============================================================================
+# 1. Model data: complete cases on age, education (rank), gender (3 levels)
+# ==============================================================================
+df_m <- df_clean_all |>
+  dplyr::mutate(gender3 = collapse_gender(gender)) |>
+  dplyr::filter(!is.na(age), !is.na(education_num), !is.na(gender3))
+# Persons with gender "Divers / keine Angabe" (very few cases) are excluded from the
+# regression models: with n < 5 they get leverage ~1, which makes HC3 standard errors
+# degenerate and the category itself is not estimable in a meaningful way.
+n_divers_model <- sum(df_m$gender3 == "Divers / keine Angabe")
+df_m <- df_m |> dplyr::filter(gender3 %in% c("Weiblich", "Männlich"))
+df_m$gender3 <- droplevels(df_m$gender3)
+n_model_dropped <- nrow(df_clean_all) - nrow(df_m)
+cov_formula <- "age + education_num + gender3"
+
+# ==============================================================================
+# 2. ANCOVA (Type II) with classical and HC3-robust inference
+# ==============================================================================
+m_ancova <- stats::lm(stats::as.formula(paste("purchase_prob ~ group +", cov_formula)), data = df_m)
+vc_hc3   <- sandwich::vcovHC(m_ancova, type = "HC3")
+aov_cl   <- car::Anova(m_ancova, type = "II")
+aov_hc   <- car::Anova(m_ancova, type = "II", white.adjust = "hc3")
+
+aov_rows <- setdiff(rownames(aov_cl), "Residuals")
+ss_res   <- aov_cl["Residuals", "Sum Sq"]; df_res <- aov_cl["Residuals", "Df"]
+eta_tab  <- lapply(aov_rows, function(r) {
+  f <- aov_cl[r, "F value"]; d1 <- aov_cl[r, "Df"]
+  e <- effectsize::F_to_eta2(f, d1, df_res, ci = 0.95, alternative = "two.sided")
+  tibble::tibble(term = r, eta = e$Eta2_partial, lo = e$CI_low, hi = e$CI_high)
+}) |> dplyr::bind_rows()
+term_lab <- c(group = "Bedingung (Kontrolle / Gruppe 2 / Gruppe 6)", age = "Alter (Jahre)",
+              education_num = "Ausbildungsgrad (Stufe 1–6)", gender3 = "Geschlecht")
+ancova_table <- tibble::tibble(
+  Effekt = unname(term_lab[aov_rows]),
+  df = sprintf("%d, %d", as.integer(aov_cl[aov_rows, "Df"]), as.integer(df_res)),
+  F = f2(aov_cl[aov_rows, "F value"]),
+  p = fpc(aov_cl[aov_rows, "Pr(>F)"]),
+  `F (HC3)` = f2(aov_hc[aov_rows, "F"]),
+  `p (HC3)` = fpc(aov_hc[aov_rows, "Pr(>F)"]),
+  `partielles η² [95-%-KI]` = paste(f2(eta_tab$eta, 3), fci(eta_tab$lo, eta_tab$hi, 3))
+)
+csv_ancova <- save_table_csv(ancova_table, "tab26_ancova_typ2")
+
+# Homogeneity of regression slopes / exploratory moderation (group x covariate)
+m_slopes <- stats::lm(stats::as.formula(paste("purchase_prob ~ group * (", cov_formula, ")")), data = df_m)
+aov_slopes <- car::Anova(m_slopes, type = "II")
+int_rows <- grep(":", rownames(aov_slopes), value = TRUE)
+slope_table <- tibble::tibble(
+  Interaktion = c("Bedingung × Alter", "Bedingung × Ausbildungsgrad", "Bedingung × Geschlecht")[
+    match(int_rows, c("group:age", "group:education_num", "group:gender3"))],
+  `F (df)` = sprintf("%s (%d, %d)", f2(aov_slopes[int_rows, "F value"]), as.integer(aov_slopes[int_rows, "Df"]),
+                      as.integer(aov_slopes["Residuals", "Df"])),
+  p = fpc(aov_slopes[int_rows, "Pr(>F)"])
+)
+slopes_ok <- all(aov_slopes[int_rows, "Pr(>F)"] >= SETTINGS$stats$alpha, na.rm = TRUE)
+
+# Adjusted means & Holm-adjusted contrasts (HC3-robust SE)
+adj <- adjusted_means(m_ancova, joint_pairs, vcov_mat = vc_hc3)
+adj_unadj <- contrasts_main[, c("diff", "diff_lo", "diff_hi")]
+adj_table <- adj$contrasts |>
+  dplyr::mutate(`Delta M adj. [95-%-KI]` = paste(fsg(diff), fci(ci_low, ci_high)),
+                `Delta M roh [95-%-KI]`  = paste(fsg(adj_unadj$diff), fci(adj_unadj$diff_lo, adj_unadj$diff_hi)),
+                `t (df)` = sprintf("%s (%d)", f2(t), as.integer(df)),
+                `p (HC3)` = fpc(p_raw), `p (Holm)` = fpc(p_adj)) |>
+  dplyr::select(Kontrast = contrast, Status = type, `Delta M roh [95-%-KI]`, `Delta M adj. [95-%-KI]`, `t (df)`, `p (HC3)`, `p (Holm)`)
+csv_adj <- save_table_csv(adj_table, "tab27_ancova_adjustierte_kontraste")
+
+# Regression coefficients with HC3-robust SE
+coef_hc <- lmtest::coeftest(m_ancova, vcov. = vc_hc3)
+ci_hc   <- lmtest::coefci(m_ancova, vcov. = vc_hc3)
+coef_lab <- c("(Intercept)" = "Konstante", "groupExperimentalgruppe (mit Reim; Gruppe 2)" = "Gruppe 2 (Ref.: Kontrolle)",
+              "groupAnderer Nudge (Gruppe 6)" = "Gruppe 6 (Ref.: Kontrolle)", "age" = "Alter (pro Jahr)",
+              "education_num" = "Ausbildungsgrad (pro Stufe)", "gender3Männlich" = "Geschlecht: Männlich (Ref.: Weiblich)",
+              "gender3Divers / keine Angabe" = "Geschlecht: Divers / keine Angabe (Ref.: Weiblich)")
+coef_table <- tibble::tibble(
+  Prädiktor = ifelse(rownames(coef_hc) %in% names(coef_lab), coef_lab[rownames(coef_hc)], rownames(coef_hc)),
+  b = f2(coef_hc[, 1]), `SE (HC3)` = f2(coef_hc[, 2]), `95-%-KI` = fci(ci_hc[, 1], ci_hc[, 2]),
+  t = f2(coef_hc[, 3]), p = fpc(coef_hc[, 4])
+)
+csv_coef <- save_table_csv(coef_table, "tab28_ancova_regressionskoeffizienten_hc3")
+gl_m <- broom::glance(m_ancova)
+
+# Figure 19: unadjusted vs. covariate-adjusted group means
+unadj_means <- summarise_groups_ci(df_m)
+p_adjm <- dplyr::bind_rows(
+  adj$means |> dplyr::transmute(group, Mittelwert = adj_mean, lo = ci_low, hi = ci_high, Art = "Kovariatenadjustiert (ANCOVA, HC3)"),
+  unadj_means |> dplyr::transmute(group = as.character(group), Mittelwert = mean_dv, lo = ci_low, hi = ci_high, Art = "Unadjustiert (Rohmittelwerte)")
+) |>
+  dplyr::mutate(group = factor(group, levels = lvl_names)) |>
+  ggplot(aes(x = group, y = Mittelwert, color = Art, shape = Art)) +
+  geom_pointrange(aes(ymin = lo, ymax = hi), position = position_dodge(width = 0.45), size = 0.8, linewidth = 1.0) +
+  scale_color_manual(values = c("Kovariatenadjustiert (ANCOVA, HC3)" = SETTINGS$design$col_experimental,
+                                "Unadjustiert (Rohmittelwerte)" = SETTINGS$design$col_neutral)) +
+  scale_x_discrete(labels = setNames(gsub("\n", " ", short_g(lvl_names)), lvl_names)) +
+  scale_y_continuous(limits = c(0, NA)) +
+  labs(title = "Abbildung 19: Unadjustierte und kovariatenadjustierte Gruppenmittelwerte",
+       subtitle = sprintf("Adjustiert für Alter, Ausbildungsgrad und Geschlecht (n = %d Personen mit vollständigen Kovariaten)", nrow(df_m)),
+       x = NULL, y = "Kaufwahrscheinlichkeit (%)", color = NULL, shape = NULL,
+       caption = "Anmerkung. Punkte = Mittelwerte, Balken = 95-%-Konfidenzintervalle; adjustierte Mittelwerte standardisiert über die Kovariatenverteilung der Stichprobe.")
+png_adjm <- save_pub_plot(p_adjm, "abb19_adjustierte_mittelwerte", width = 8.4, height = 5.0)
+
+log_step(
+  "3.14.1 ANCOVA & Regression",
+  c(
+    sprintf("Modell-n = %d (%d Personen wegen fehlender Kovariaten bzw. Geschlecht «Divers/keine Angabe» nicht berücksichtigt) | R² = %.3f | korr. R² = %.3f", nrow(df_m), n_model_dropped, gl_m$r.squared, gl_m$adj.r.squared),
+    sprintf("Bedingung: F(%d, %d) = %.2f, p %s (HC3: p %s) | partielles eta² = %.3f", as.integer(aov_cl["group", "Df"]), as.integer(df_res),
+            aov_cl["group", "F value"], fmt_p(aov_cl["group", "Pr(>F)"]), fmt_p(aov_hc["group", "Pr(>F)"]), eta_tab$eta[eta_tab$term == "group"]),
+    sprintf("Homogenität der Steigungen: %s", if (slopes_ok) "alle Interaktionen n.s." else "mindestens eine Interaktion signifikant")
+  )
+)
+
+render_apa_table(
+  ancova_table,
+  caption  = "Tabelle 26: ANCOVA (Typ-II-Quadratsummen) zur Kaufwahrscheinlichkeit mit Alter, Ausbildungsgrad und Geschlecht als Kovariaten",
+  note     = sprintf("n = %d. F (HC3) und p (HC3): heteroskedastizitätsrobuste Wald-Tests (HC3). Partielles η² mit 95-%%-Konfidenzintervall. Explorativ.", nrow(df_m)),
+  page_len = 6
+)
+```
+
+```{r}
+#| label: extended-ancova-display
+#| echo: false
+render_apa_table(
+  slope_table,
+  caption  = "Tabelle 27a: Prüfung homogener Regressionssteigungen (Interaktion Bedingung × Kovariate)",
+  note     = "Nicht signifikante Interaktionen stützen die ANCOVA-Annahme gleicher Steigungen; zugleich explorative Moderationstests.",
+  page_len = 5
+)
+```
+
+```{r}
+#| label: extended-ancova-adjusted-display
+#| echo: false
+render_apa_table(
+  adj_table,
+  caption  = "Tabelle 27: Kovariatenadjustierte Kontraste der drei Bedingungen (HC3-robust; Holm-Adjustierung)",
+  note     = "Delta M = M(Nudge) − M(Referenz) in Prozentpunkten. Adjustiert für Alter, Ausbildungsgrad und Geschlecht; roh = Welch-Kontrast aus Tabelle 21. p (Holm) über die drei Kontraste.",
+  page_len = 5
+)
+```
+
+```{r}
+#| label: extended-ancova-coef-display
+#| echo: false
+render_apa_table(
+  coef_table,
+  caption  = "Tabelle 28: Regressionskoeffizienten des ANCOVA-Modells (HC3-robuste Standardfehler)",
+  note     = sprintf("Abhängige Variable: Kaufwahrscheinlichkeit (0–100 %%); n = %d; R² = %s.", nrow(df_m), f2(gl_m$r.squared, 3)),
+  page_len = 10
+)
+```
+
+```{r}
+#| label: extended-twopart-robust
+
+# ==============================================================================
+# 3. Two-part analysis of exact 0-% answers (no post-hoc exclusion)
+# ==============================================================================
+df_m <- df_m |> dplyr::mutate(positive = as.integer(purchase_prob > SETTINGS$sensitivity$zero_value))
+m_hurdle <- stats::glm(stats::as.formula(paste("positive ~ group +", cov_formula)), data = df_m, family = stats::binomial())
+hw <- wald_group_contrasts(m_hurdle, joint_pairs)
+hurdle_table <- hw |>
+  dplyr::mutate(OR = exp(est), lo_or = exp(lo), hi_or = exp(hi)) |>
+  dplyr::transmute(Kontrast = contrast, `OR (Antwort > 0 %)` = f2(OR), `95-%-KI` = fci(lo_or, hi_or), `p (Wald)` = fpc(p),
+                   `p (Holm)` = fpc(stats::p.adjust(p, "holm")))
+csv_hurdle <- save_table_csv(hurdle_table, "tab29_zweikomponenten_logistisch")
+
+df_pos <- df_m |> dplyr::filter(positive == 1L)
+pairs_pos_ok <- all(table(df_pos$group) >= 3L)
+m_pos <- stats::lm(stats::as.formula(paste("purchase_prob ~ group +", cov_formula)), data = df_pos)
+adj_pos <- adjusted_means(m_pos, joint_pairs, vcov_mat = sandwich::vcovHC(m_pos, type = "HC3"))
+pos_table <- adj_pos$contrasts |>
+  dplyr::transmute(Kontrast = contrast, `n (Ref. / Nudge)` = c(
+      sprintf("%d / %d", sum(df_pos$group == lvl_control), sum(df_pos$group == lvl_g2)),
+      sprintf("%d / %d", sum(df_pos$group == lvl_control), sum(df_pos$group == lvl_g6)),
+      sprintf("%d / %d", sum(df_pos$group == lvl_g2), sum(df_pos$group == lvl_g6))),
+    `Delta M adj. [95-%-KI]` = paste(fsg(diff), fci(ci_low, ci_high)), `p (HC3)` = fpc(p_raw), `p (Holm)` = fpc(p_adj))
+csv_pos <- save_table_csv(pos_table, "tab30_zweikomponenten_hoehe_bei_positiv")
+
+p_or <- hw |>
+  dplyr::mutate(OR = exp(est), lo_or = exp(lo), hi_or = exp(hi),
+                contrast_f = factor(contrast, levels = rev(contrast)),
+                lab = sprintf("OR = %.2f [%.2f, %.2f]", OR, lo_or, hi_or)) |>
+  ggplot(aes(x = OR, y = contrast_f)) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = SETTINGS$design$col_neutral) +
+  geom_pointrange(aes(xmin = lo_or, xmax = hi_or), color = SETTINGS$design$col_experimental, size = 0.8, linewidth = 1.0) +
+  geom_text(aes(label = lab), vjust = -1.2, size = 3.1) +
+  scale_x_log10(breaks = c(0.25, 0.5, 1, 2, 4, 8)) +
+  labs(title = "Abbildung 20: Chance auf eine Antwort über 0 % (logistische Regression)",
+       subtitle = "Odds Ratios mit 95-%-Wald-Konfidenzintervallen; adjustiert für Alter, Ausbildungsgrad und Geschlecht (alle Personen)",
+       x = "Odds Ratio (logarithmische Skala; > 1 = höhere Chance auf eine Antwort über 0 %)", y = NULL,
+       caption = "Anmerkung. Explorativ. Es werden keine Personen ausgeschlossen; die Modellierung ersetzt den nachträglichen Ausschluss der 0-%-Antworten.")
+png_or <- save_pub_plot(p_or, "abb20_zweikomponenten_odds_ratios", width = 9.0, height = 4.2)
+
+# ==============================================================================
+# 4. Robust alternatives: median regression & permutation test
+# ==============================================================================
+rq_fit <- function(ref_level) {
+  d <- df_m; d$group <- stats::relevel(d$group, ref = ref_level)
+  fit <- quantreg::rq(stats::as.formula(paste("purchase_prob ~ group +", cov_formula)), tau = 0.5, data = d)
+  s <- suppressWarnings(summary(fit, se = "nid"))
+  list(fit = fit, coef = s$coefficients)
+}
+rq_c <- rq_fit(lvl_control); rq_2 <- rq_fit(lvl_g2)
+rq_row <- function(cf, nm) {
+  est <- cf[nm, 1]; se <- cf[nm, 2]
+  c(est = est, lo = est - stats::qnorm(0.975) * se, hi = est + stats::qnorm(0.975) * se, p = cf[nm, 4])
+}
+rq_res <- rbind(rq_row(rq_c$coef, paste0("group", lvl_g2)),
+                rq_row(rq_c$coef, paste0("group", lvl_g6)),
+                rq_row(rq_2$coef, paste0("group", lvl_g6)))
+rq_p_adj <- stats::p.adjust(rq_res[, "p"], "holm")
+
+perm_res <- lapply(joint_pairs, function(pr) {
+  perm_test_means(df_clean_all$purchase_prob[df_clean_all$group == pr$ref],
+                  df_clean_all$purchase_prob[df_clean_all$group == pr$trt], B = 10000L, seed = SETTINGS$stats$seed)
+})
+perm_p     <- vapply(perm_res, function(z) z$p, numeric(1L))
+perm_p_adj <- stats::p.adjust(perm_p, "holm")
+
+robust_table <- tibble::tibble(
+  Kontrast = vapply(joint_pairs, function(z) z$label, character(1L)),
+  `Median-Regression adj.: Δ Median [95-%-KI]` = paste(fsg(rq_res[, "est"]), fci(rq_res[, "lo"], rq_res[, "hi"])),
+  `p (Median-Reg.)` = fpc(rq_res[, "p"]),
+  `p (Holm)` = fpc(rq_p_adj),
+  `Permutationstest: Δ M` = fsg(vapply(perm_res, function(z) z$diff, numeric(1L))),
+  `p (Permutation)` = fpc(perm_p),
+  `p (Perm., Holm)` = fpc(perm_p_adj)
+)
+csv_robust <- save_table_csv(robust_table, "tab31_robuste_verfahren_median_permutation")
+
+# ==============================================================================
+# 5. Robustness overview: effect of each nudge vs. control across methods
+# ==============================================================================
+mk <- function(method, scale, e1, p1, e2, p2) tibble::tibble(Verfahren = method, Skala = scale,
+  `Gruppe 2 vs. Kontrolle` = e1, `p ` = p1, `Gruppe 6 vs. Kontrolle` = e2, `p` = p2)
+overview_table <- dplyr::bind_rows(
+  mk("Welch-t-Test (roh; Hauptverfahren Bereich A/B)", "Δ M (%-Punkte)",
+     paste(fsg(contrasts_main$diff[1]), fci(contrasts_main$diff_lo[1], contrasts_main$diff_hi[1])), fpc(contrasts_main$p_raw[1]),
+     paste(fsg(contrasts_main$diff[2]), fci(contrasts_main$diff_lo[2], contrasts_main$diff_hi[2])), fpc(contrasts_main$p_raw[2])),
+  mk("Mann-Whitney-U-Test (roh)", "p-Wert", "–", fpc(contrasts_main$p_mw[1]), "–", fpc(contrasts_main$p_mw[2])),
+  mk("ANCOVA adjustiert (HC3)", "Δ M adj. (%-Punkte)",
+     paste(fsg(adj$contrasts$diff[1]), fci(adj$contrasts$ci_low[1], adj$contrasts$ci_high[1])), fpc(adj$contrasts$p_raw[1]),
+     paste(fsg(adj$contrasts$diff[2]), fci(adj$contrasts$ci_low[2], adj$contrasts$ci_high[2])), fpc(adj$contrasts$p_raw[2])),
+  mk("Median-Regression adjustiert", "Δ Median (%-Punkte)",
+     paste(fsg(rq_res[1, "est"]), fci(rq_res[1, "lo"], rq_res[1, "hi"])), fpc(rq_res[1, "p"]),
+     paste(fsg(rq_res[2, "est"]), fci(rq_res[2, "lo"], rq_res[2, "hi"])), fpc(rq_res[2, "p"])),
+  mk("Permutationstest (10 000 Permutationen)", "Δ M (%-Punkte)",
+     fsg(perm_res[[1]]$diff), fpc(perm_p[1]), fsg(perm_res[[2]]$diff), fpc(perm_p[2])),
+  mk("Logistische Regression: Antwort > 0 % (adj.)", "Odds Ratio",
+     paste(f2(exp(hw$est[1])), fci(exp(hw$lo[1]), exp(hw$hi[1]))), fpc(hw$p[1]),
+     paste(f2(exp(hw$est[2])), fci(exp(hw$lo[2]), exp(hw$hi[2]))), fpc(hw$p[2])),
+  mk("Lineares Modell bei Antworten > 0 % (adj., HC3; bedingt)", "Δ M adj. (%-Punkte)",
+     paste(fsg(adj_pos$contrasts$diff[1]), fci(adj_pos$contrasts$ci_low[1], adj_pos$contrasts$ci_high[1])), fpc(adj_pos$contrasts$p_raw[1]),
+     paste(fsg(adj_pos$contrasts$diff[2]), fci(adj_pos$contrasts$ci_low[2], adj_pos$contrasts$ci_high[2])), fpc(adj_pos$contrasts$p_raw[2]))
+)
+names(overview_table)[c(4, 6)] <- c("p", "p ")
+csv_overview_rob <- save_table_csv(overview_table, "tab32_robustheitsuebersicht_verfahren")
+
+forest_rob <- dplyr::bind_rows(
+  tibble::tibble(contrast = "Gruppe 2 (Rhyme-as-Reason) − Kontrolle", analysis = "Welch (roh)", diff = contrasts_main$diff[1], diff_lo = contrasts_main$diff_lo[1], diff_hi = contrasts_main$diff_hi[1]),
+  tibble::tibble(contrast = "Gruppe 2 (Rhyme-as-Reason) − Kontrolle", analysis = "ANCOVA adj. (HC3)", diff = adj$contrasts$diff[1], diff_lo = adj$contrasts$ci_low[1], diff_hi = adj$contrasts$ci_high[1]),
+  tibble::tibble(contrast = "Gruppe 2 (Rhyme-as-Reason) − Kontrolle", analysis = "Median-Regression adj.", diff = rq_res[1, "est"], diff_lo = rq_res[1, "lo"], diff_hi = rq_res[1, "hi"]),
+  tibble::tibble(contrast = "Gruppe 6 (anderer Nudge) − Kontrolle", analysis = "Welch (roh)", diff = contrasts_main$diff[2], diff_lo = contrasts_main$diff_lo[2], diff_hi = contrasts_main$diff_hi[2]),
+  tibble::tibble(contrast = "Gruppe 6 (anderer Nudge) − Kontrolle", analysis = "ANCOVA adj. (HC3)", diff = adj$contrasts$diff[2], diff_lo = adj$contrasts$ci_low[2], diff_hi = adj$contrasts$ci_high[2]),
+  tibble::tibble(contrast = "Gruppe 6 (anderer Nudge) − Kontrolle", analysis = "Median-Regression adj.", diff = rq_res[2, "est"], diff_lo = rq_res[2, "lo"], diff_hi = rq_res[2, "hi"])
+) |>
+  dplyr::mutate(contrast = factor(contrast, levels = rev(unique(contrast))),
+                analysis = factor(analysis, levels = c("Welch (roh)", "ANCOVA adj. (HC3)", "Median-Regression adj.")))
+p_forest_rob <- ggplot(forest_rob, aes(x = diff, y = contrast, color = analysis, shape = analysis)) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = SETTINGS$design$col_neutral) +
+  geom_pointrange(aes(xmin = diff_lo, xmax = diff_hi), position = position_dodge(width = 0.6), size = 0.75, linewidth = 0.95) +
+  scale_color_manual(values = c("Welch (roh)" = SETTINGS$design$col_neutral, "ANCOVA adj. (HC3)" = SETTINGS$design$col_experimental,
+                                "Median-Regression adj." = SETTINGS$design$col_control)) +
+  labs(title = "Abbildung 21: Effekt der Nudges im Vergleich zur Kontrolle über mehrere Verfahren",
+       subtitle = "Differenzen in Prozentpunkten (Mittelwert bzw. Median) mit 95-%-Konfidenzintervallen",
+       x = "Differenz in %-Punkten", y = NULL, color = NULL, shape = NULL,
+       caption = "Anmerkung. Adjustiert für Alter, Ausbildungsgrad und Geschlecht. Median-Regression schätzt Mediandifferenzen, nicht Mittelwertdifferenzen.") +
+  theme(legend.position = "top")
+png_forest_rob <- save_pub_plot(p_forest_rob, "abb21_robustheit_forest_verfahren", width = 9.0, height = 4.6)
+
+log_step(
+  "3.14.2 Zwei-Komponenten-Analyse & robuste Verfahren",
+  c(
+    sprintf("Logistisch (Antwort > 0 %%): OR Gruppe 2 = %.2f [%.2f, %.2f], p %s | OR Gruppe 6 = %.2f [%.2f, %.2f], p %s",
+            exp(hw$est[1]), exp(hw$lo[1]), exp(hw$hi[1]), fmt_p(hw$p[1]), exp(hw$est[2]), exp(hw$lo[2]), exp(hw$hi[2]), fmt_p(hw$p[2])),
+    sprintf("Höhe bei Antworten > 0 %% (n = %d): Delta Gruppe 2 = %s, Delta Gruppe 6 = %s", nrow(df_pos), fsg(adj_pos$contrasts$diff[1]), fsg(adj_pos$contrasts$diff[2])),
+    sprintf("Median-Regression: Gruppe 2 %s (p %s) | Gruppe 6 %s (p %s); Permutation p %s | %s",
+            fsg(rq_res[1, "est"]), fmt_p(rq_res[1, "p"]), fsg(rq_res[2, "est"]), fmt_p(rq_res[2, "p"]), fmt_p(perm_p[1]), fmt_p(perm_p[2]))
+  )
+)
+
+render_apa_table(
+  hurdle_table,
+  caption  = "Tabelle 29: Zwei-Komponenten-Analyse (Teil 1) – Logistische Regression der Wahrscheinlichkeit einer Antwort über 0 %",
+  note     = sprintf("n = %d (alle Personen mit vollständigen Kovariaten); adjustiert für Alter, Ausbildungsgrad und Geschlecht. OR > 1: höhere Chance auf eine Antwort über 0 %%. p (Holm) über die drei Kontraste. Explorativ.", nrow(df_m)),
+  page_len = 5
+)
+```
+
+```{r}
+#| label: extended-twopart-display
+#| echo: false
+render_apa_table(
+  pos_table,
+  caption  = "Tabelle 30: Zwei-Komponenten-Analyse (Teil 2) – Kovariatenadjustierte Mittelwertdifferenzen bei Antworten über 0 %",
+  note     = "Bedingt auf eine nach der Intervention gemessene Antwort (> 0 %) und daher nicht als kausaler Effekt interpretierbar (Selektion). HC3-robuste Standardfehler; p (Holm) über die drei Kontraste.",
+  page_len = 5
+)
+```
+
+```{r}
+#| label: extended-robust-display
+#| echo: false
+render_apa_table(
+  robust_table,
+  caption  = "Tabelle 31: Robuste Verfahren – Median-Regression (adjustiert) und Permutationstest (roh)",
+  note     = "Median-Regression: Quantilregression bei τ = .50 mit Alter, Ausbildungsgrad und Geschlecht; Standardfehler nach Hendricks-Koenker (nid). Permutationstest: 10 000 Permutationen der Gruppenzuordnung, zweiseitig. Holm-Adjustierung über die drei Kontraste.",
+  page_len = 5
+)
+```
+
+```{r}
+#| label: extended-overview-display
+#| echo: false
+render_apa_table(
+  overview_table,
+  caption  = "Tabelle 32: Robustheitsübersicht – Effekt der beiden Nudges gegenüber der Kontrolle über alle Verfahren",
+  note     = "Schätzer und p-Werte unadjustiert für multiples Testen. Skalen unterscheiden sich je Zeile (Prozentpunkte, Odds Ratio, p-Wert). Erste Zeile: a priori (Gruppe 2) bzw. explorativ (Gruppe 6).",
+  page_len = 8
+)
+```
+
+::: {.content-visible when-format="html"}
+::: {.panel-tabset}
+#### Adjustierte Mittelwerte (Abb. 19)
+```{r}
+#| label: ext-adjm-html
+#| echo: false
+p_adjm
+```
+
+#### Odds Ratios 0 %-Antworten (Abb. 20)
+```{r}
+#| label: ext-or-html
+#| echo: false
+p_or
+```
+
+#### Robustheit über Verfahren (Abb. 21)
+```{r}
+#| label: ext-rob-html
+#| echo: false
+p_forest_rob
+```
+:::
+:::
+
+::: {.content-visible when-format="pdf"}
+```{r}
+#| label: ext-plots-pdf
+#| echo: false
+p_adjm
+p_or
+p_forest_rob
+```
+:::
+
+### Zusammenfassung der erweiterten Analysen
+
+```{r}
+#| label: extended-summary-objects
+#| echo: false
+sig_a <- SETTINGS$stats$alpha
+dirw  <- function(x) ifelse(x > 0, "höher", "tiefer")
+sigw  <- function(p) ifelse(p < sig_a, "statistisch signifikant", "statistisch nicht signifikant")
+EXT <- list(
+  p_group   = aov_cl["group", "Pr(>F)"], p_group_hc = aov_hc["group", "Pr(>F)"],
+  eta       = eta_tab$eta[eta_tab$term == "group"], r2 = gl_m$r.squared,
+  d2_adj    = adj$contrasts$diff[1], d2_p = adj$contrasts$p_adj[1],
+  d6_adj    = adj$contrasts$diff[2], d6_p = adj$contrasts$p_adj[2],
+  d62_adj   = adj$contrasts$diff[3], d62_p = adj$contrasts$p_adj[3],
+  or2 = exp(hw$est[1]), or2_p = hw$p[1],
+  age_p = aov_cl["age", "Pr(>F)"], edu_p = aov_cl["education_num", "Pr(>F)"], sex_p = aov_cl["gender3", "Pr(>F)"]
+)
+same_dir <- sign(EXT$d2_adj) == sign(contrasts_main$diff[1])
+```
+
+**Kovariatenadjustierte Gruppenunterschiede.** Der Gesamteffekt der Bedingung ist in der ANCOVA `r sigw(EXT$p_group)` (partielles $\eta^2$ = `r f2(EXT$eta, 3)`, $p$ `r fmt_p(EXT$p_group)`; HC3-robust: $p$ `r fmt_p(EXT$p_group_hc)`; Modell-$R^2$ = `r f2(EXT$r2, 3)`). Nach Adjustierung für Alter, Ausbildungsgrad und Geschlecht liegt die Kaufwahrscheinlichkeit in Gruppe 2 um `r f2(abs(EXT$d2_adj))` Prozentpunkte `r dirw(EXT$d2_adj)` als in der Kontrolle (Holm-adjustiertes $p$ `r fmt_p(EXT$d2_p)`; `r sigw(EXT$d2_p)`); die Richtung entspricht `r ifelse(same_dir, "derjenigen", "nicht derjenigen")` des unadjustierten Kontrasts. Für Gruppe 6 vs. Kontrolle beträgt die adjustierte Differenz `r fsg(EXT$d6_adj)` Prozentpunkte (Holm-$p$ `r fmt_p(EXT$d6_p)`), für Gruppe 6 vs. Gruppe 2 `r fsg(EXT$d62_adj)` Prozentpunkte (Holm-$p$ `r fmt_p(EXT$d62_p)`). Die Kovariaten selbst `r ifelse(all(c(EXT$age_p, EXT$edu_p, EXT$sex_p) >= sig_a), "tragen keinen signifikanten Anteil zur Varianzaufklärung bei", "tragen teilweise signifikant zur Varianzaufklärung bei (siehe Tabelle 26)")`. Die Annahme homogener Regressionssteigungen `r ifelse(slopes_ok, "wird nicht verletzt (keine signifikante Interaktion)", "ist teilweise verletzt (mindestens eine signifikante Interaktion; ANCOVA-Befunde sind vorsichtig zu interpretieren)")`.
+
+**Zwei-Komponenten- und robuste Verfahren.** Die Chance auf eine Antwort über 0 % ist in Gruppe 2 gegenüber der Kontrolle um den Faktor `r f2(EXT$or2)` verändert (Wald-$p$ `r fmt_p(EXT$or2_p)`). Median-Regression und Permutationstest `r ifelse(all(sign(rq_res[1:2, "est"]) == sign(contrasts_main$diff[1:2])) & all((rq_res[1:2, "p"] < sig_a) == (contrasts_main$p_raw[1:2] < sig_a)), "bestätigen das Muster der Welch-Tests (gleiche Richtung und gleiche Signifikanzentscheidung)", "weichen in Richtung oder Signifikanzentscheidung teilweise von den Welch-Tests ab (Tabelle 32)")`. Die Robustheit der Befunde über Verfahren hinweg ist in Tabelle 32 und Abbildung 21 zusammengefasst. Alle Analysen dieses Abschnitts sind explorativ; die Interpretation bleibt auf Assoziationen beschränkt, soweit sie nicht auf der Randomisierung beruht, und die Zwei-Komponenten-Teilanalyse bei Antworten über 0 % ist wegen Selektion nach der Intervention nicht kausal lesbar.
+
 ## Dynamische Textbausteine für die automatisierte APA-7-Berichterstattung
 
 Damit im Resultate- und Diskussionsteil keine einzige Zahl von Hand eingetragen werden muss, bereitet dieser letzte Codeblock alle statistischen Kennwerte und automatischen Textentscheidungen (`ifelse()` / `case_when()`) in der Liste `RPT` auf. Sobald später der echte Unipark-Datensatz hinterlegt wird, passen sich Zahlen, Effektstärken-Einordnungen und Hypothesenentscheidungen im Fliesstext von selbst an.
@@ -3784,7 +4423,7 @@ RPT <- list(
 )
 
 log_step(
-  "3.13 Dynamische APA-7-Berichtsobjekte (RPT)",
+  "3.15 Dynamische APA-7-Berichtsobjekte (RPT)",
   c(
     sprintf("Alle %d dynamischen Kennwerte und Textbausteine erfolgreich für Kapitel 4 & 5 initialisiert.", length(RPT)),
     sprintf("Hypothesenentscheid: %s", RPT$hyp_badge)
@@ -3921,7 +4560,7 @@ RPT_S <- list(
 )
 
 log_step(
-  "3.13 Dynamische Berichtsobjekte für Bereich B, C und Sensitivität (RPT_B, RPT_C, RPT_S)",
+  "3.15 Dynamische Berichtsobjekte für Bereich B, C und Sensitivität (RPT_B, RPT_C, RPT_S)",
   c(
     sprintf("Bereich B: Gruppe 6 vs. Kontrolle: Delta M = %s, Welch-p %s", RPT_B$diff, RPT_B$welch_p),
     sprintf("Bereich C: %s", RPT_C$omni_txt),

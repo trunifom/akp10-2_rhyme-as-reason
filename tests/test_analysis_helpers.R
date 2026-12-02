@@ -8,7 +8,7 @@
 #          small/empty groups, and (if present) independent recounts on the real
 #          Unipark file.
 # ==============================================================================
-suppressPackageStartupMessages({ library(dplyr); library(effectsize); library(car); library(e1071) })
+suppressPackageStartupMessages({ library(dplyr); library(effectsize); library(car); library(e1071); library(sandwich) })
 source("R/analysis_helpers.R")
 
 n_pass <- 0L; n_fail <- 0L
@@ -129,6 +129,41 @@ if (file.exists(real_path)) {
 } else {
   cat("[SKIP] real-data checks (input/FinaleDatenZurAuswertung.csv not found)\n")
 }
+
+# ---- 6. Extended analyses -----------------------------------------------------
+gf <- factor(c("Weiblich", "Männlich", "Divers", "Keine Angabe", NA))
+cg <- collapse_gender(gf)
+check("collapse_gender merges sparse categories and keeps NA",
+      identical(as.character(cg), c("Weiblich", "Männlich", "Divers / keine Angabe", "Divers / keine Angabe", NA)))
+set.seed(5)
+dm <- tibble::tibble(
+  group = factor(rep(c("K", "G2", "G6"), each = 50), levels = c("K", "G2", "G6")),
+  age = rnorm(150, 30, 6), edu = sample(1:6, 150, TRUE)
+)
+dm$purchase_prob <- 20 + 10 * (dm$group == "G2") + 0.5 * dm$age + 1.5 * dm$edu + rnorm(150, 0, 10)
+mm <- lm(purchase_prob ~ group + age + edu, data = dm)
+adj <- adjusted_means(mm, pairs)
+pairs_k <- list(list(label = "G2 - K", ref = "K", trt = "G2", type = "x"),
+                list(label = "G6 - K", ref = "K", trt = "G6", type = "x"),
+                list(label = "G6 - G2", ref = "G2", trt = "G6", type = "x"))
+adj <- adjusted_means(mm, pairs_k)
+check("adjusted contrast vs. reference equals regression coefficient (no interaction)",
+      near(adj$contrasts$diff[1:2], unname(coef(mm)[c("groupG2", "groupG6")])))
+check("adjusted contrast SE equals lm SE", near(adj$contrasts$se[1], summary(mm)$coefficients["groupG2", "Std. Error"]))
+check("adjusted means differ by the contrast", near(adj$means$adj_mean[2] - adj$means$adj_mean[1], adj$contrasts$diff[1]))
+adj3 <- adj$contrasts$diff[3]
+check("G6 - G2 adjusted contrast = coef difference", near(adj3, unname(coef(mm)["groupG6"] - coef(mm)["groupG2"])))
+adj_hc <- adjusted_means(mm, pairs_k, vcov_mat = sandwich::vcovHC(mm, "HC3"))
+check("robust SE differs from classical SE but estimate is identical",
+      near(adj_hc$contrasts$diff, adj$contrasts$diff) && !near(adj_hc$contrasts$se, adj$contrasts$se, 1e-12))
+pt <- perm_test_means(dm$purchase_prob[dm$group == "K"], dm$purchase_prob[dm$group == "G2"], B = 2000, seed = 1)
+check("permutation test returns difference and p in (0, 1]", near(pt$diff, mean(dm$purchase_prob[dm$group == "G2"]) - mean(dm$purchase_prob[dm$group == "K"])) && pt$p > 0 && pt$p <= 1)
+check("permutation test handles tiny groups", is.na(perm_test_means(1, c(1, 2))$p))
+dm$pos <- as.integer(dm$purchase_prob > 40)
+gl <- glm(pos ~ group + age, data = dm, family = binomial)
+wc <- wald_group_contrasts(gl, pairs_k)
+check("Wald contrast vs. reference equals glm coefficient", near(wc$est[1:2], unname(coef(gl)[c("groupG2", "groupG6")])))
+check("Wald contrast G6 - G2 equals coefficient difference", near(wc$est[3], unname(coef(gl)["groupG6"] - coef(gl)["groupG2"])))
 
 cat(sprintf("\n%d passed, %d failed\n", n_pass, n_fail))
 if (n_fail > 0L) quit(status = 1L)
